@@ -1,12 +1,12 @@
 {
-  "name": "Klangkarte",
-  "short_name": "Klangkarte",
+  "name": "Tunelands",
+  "short_name": "Tunelands",
   "description": "Deine Musik als Landkarte",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#070910",
-  "theme_color": "#070910",
+  "background_color": "#080b14",
+  "theme_color": "#080b14",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },

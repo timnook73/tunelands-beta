@@ -10,7 +10,7 @@ try { LANG = localStorage.getItem('kk-lang') || (window.__KK_LANG__ ? window.__K
 if (LANG !== 'de' && LANG !== 'en') LANG = 'en';
 const I18N_PAIRS = [
   /* --- Kopf, Suche, Ansicht --- */
-  ['Klangkarte', 'Tunelands'], ['Interaktive Karte deiner Musik', 'Interactive map of your music'], ['Deine Musik wird kartiert …', 'Mapping your music …'],
+  ['Interaktive Karte deiner Musik', 'Interactive map of your music'], ['Deine Musik wird kartiert …', 'Mapping your music …'],
   ['Ein-/Ausklappen', 'Expand / collapse'], ['Kopfkarte ein- oder ausklappen', 'Expand or collapse profile card'], ['Mehr über dein Hörverhalten', 'More about your listening'], ['Weniger anzeigen', 'Show less'],
   ['Artist, Song, Album oder Genre suchen …', 'Search artist, song, album or genre …'], ['Suche', 'Search'], ['Suche öffnen', 'Open search'], ['Suchen [/]', 'Search [/]'], ['Suchen', 'Search'],
   ['Ansicht', 'View'], ['Karte', 'Map'], ['Rangliste', 'Ranking'], ['Spirale', 'Spiral'], ['Reihen', 'Rows'], ['Objekte', 'Objects'], ['Artists', 'Artists'], ['Songs', 'Songs'], ['Zeigen', 'Show'], ['Alle', 'All'], ['Größe nach', 'Size by'], ['Hörzeit', 'Listening time'], ['Streams', 'Streams'],
@@ -41,6 +41,7 @@ const I18N_PAIRS = [
   ['Nur diesen Artist anzeigen', 'Show only this artist'], ['Nur diesen Song anzeigen', 'Show only this song'], ['Ausnahme aufheben', 'Remove exception'], ['Ausnahme · Artist', 'Exception · Artist'], ['Ausnahme · Song', 'Exception · Song'], ['Ausnahme: bleibt sichtbar, obwohl die Szene ausgeblendet ist.', 'Exception: stays visible although the scene is hidden.'], ['Ausnahme: bleibt sichtbar, obwohl der Kontinent ausgeblendet ist.', 'Exception: stays visible although the continent is hidden.'],
   ['Falscher Kontinent oder falsches Genre der Szene', 'Wrong continent or genre of the scene'], ['Falsches Genre', 'Wrong genre'], ['Kontinent beibehalten', 'Keep continent'], ['Eigenes Genre (mehrere mit Komma)', 'Your own genre (separate several with commas)'], ['z. B. Hip-House, Dance-Pop, Pop-Rap', 'e.g. Hip-House, Dance-Pop, Pop-Rap'],
   ['Bitte einen Kontinent wählen oder ein Genre eingeben', 'Please choose a continent or enter a genre'], ['Eigenes Genre', 'Own genre'], ['Eigenes Genre (Song)', 'Own genre (song)'], ['Szene umbenannt', 'Scene renamed'],
+  ['Szene (optional)', 'Scene (optional)'], ['Der Kontinent wurde aus deinem Hörverhalten geschätzt, weil stats.fm kein klares Genre kennt. Falsch? Verschiebe den Artist mit „Fehler melden“.', 'The continent was estimated from your listening because stats.fm has no clear genre. Wrong? Move the artist with “Report a problem”.'], ['Für diesen Artist ist kein Genre bekannt, deshalb liegt er unter „Unsortiert“. Du kannst ihn mit „Fehler melden“ in den richtigen Kontinent verschieben.', 'No genre is known for this artist, so it sits under “Unsorted”. You can move it to the right continent with “Report a problem”.'], ['Passende Szene automatisch', 'Best-matching scene automatically'],
   ['Anordnung der Reihen', 'Row layout'], ['Waagerecht', 'Horizontal'], ['Senkrecht', 'Vertical'], ['Gilt für die Ansicht „Reihen“: Die Größten stehen zuerst, waagerecht Zeile für Zeile oder senkrecht Spalte für Spalte.', 'For the “Rows” view: the biggest come first, either row by row or column by column.'], ['Spalten', 'Columns'], ['Zeilen', 'Rows'], ['Anzahl pro Zeile (waagerecht). 0 = automatisch.', 'Items per row (horizontal). 0 = automatic.'], ['Anzahl pro Spalte (senkrecht). 0 = automatisch.', 'Items per column (vertical). 0 = automatic.'],
   ['Gefällt dir Tunelands?', 'Enjoying Tunelands?'],
   ['Unterstütze das Projekt mit einem Kaffee', 'Support the project with a coffee'],
@@ -60,7 +61,7 @@ const I18N_PAIRS = [
   ['Nur Karte – mit H oder dem Auge-Symbol zurück', 'Map only – press H or the eye icon to return'],
   /* --- Detailseiten --- */
   ['Details', 'Details'], ['Bestenlisten', 'Top lists'], ['Regionen', 'Regions'], ['Verbindung', 'Connection'], ['Alle Bestenlisten', 'All top lists'], ['▶ Geführte Tour', '▶ Guided tour'],
-  ['Willkommen auf deiner Klangkarte', 'Welcome to your Tunelands map'], ['Klicke einen Artist, Song oder Kontinent an – oder nutze die Suche oben.', 'Click an artist, song or continent – or use the search above.'], ['Meistgehörte Artists', 'Most played artists'], ['Meistgehörte Songs', 'Most played songs'],
+  ['Willkommen auf deiner Tunelands-Karte', 'Welcome to your Tunelands map'], ['Klicke einen Artist, Song oder Kontinent an – oder nutze die Suche oben.', 'Click an artist, song or continent – or use the search above.'], ['Meistgehörte Artists', 'Most played artists'], ['Meistgehörte Songs', 'Most played songs'],
   ['Hörzeit', 'Listening time'], ['gesamt', 'total'], ['im Zeitraum', 'in period'], ['Anteil', 'Share'], ['deiner Hörzeit', 'of your listening time'], ['Verlauf', 'History'], ['Minuten pro Monat', 'Minutes per month'], ['Streams pro Monat', 'Streams per month'],
   ['Erster Stream', 'First stream'], ['· Zuletzt', '· Last'], ['Stärkster Monat:', 'Strongest month:'], ['Gehörte Songs', 'Songs played'], ['Als Feature', 'As featured artist'], ['Alben', 'Albums'], ['Liegt nah bei', 'Sits close to'], ['Tippe „?“ für den Grund', 'Tap “?” for the reason'],
   ['In Spotify öffnen ↗', 'Open in Spotify ↗'], ['In Spotify ↗', 'In Spotify ↗'], ['▶ In Spotify anhören ↗', '▶ Listen in Spotify ↗'], ['Auf Karte zeigen', 'Show on map'], ['Verbindung finden …', 'Find connection …'], ['Keine Songs in diesem Zeitraum.', 'No songs in this period.'],
@@ -331,7 +332,7 @@ regs.forEach(nameGetter); scs.forEach(nameGetter);
   scs.forEach(s => { const k = s.reg + '|' + num(s.de); (by.get(k) || by.set(k, []).get(k)).push(s); });
   by.forEach(list => { if (list.length < 2) return; list.forEach(s => { const t2 = (s.sub || '').split(' · ').slice(0, 2).join(', '); if (!t2) return; const en = s.en ? (EN.has(num(s.en)) ? EN.get(num(s.en)) : num(s.en)) : null; s.de = num(s.de) + ' (' + t2 + ')'; if (en != null) s.en = en + ' (' + t2 + ')'; }); });
 })();
-regs.forEach(r => { r.rgb = hex2rgb(r.color); r.light = lighten(r.rgb, .35); r.cm = r.m; r.members = []; r.shortDe = SHORT[r.anchor] || r.de.split(/[ ,&]/)[0]; Object.defineProperty(r, 'short', { get() { return LANG === 'en' ? (r.short_en || T(r.shortDe)) : r.shortDe; }, enumerable: true, configurable: true }); r.bcx = r.cx; r.bcy = r.cy; r.brad = r.rad; r.tcx = r.cx; r.tcy = r.cy; r.trad = r.rad; r.act = r.n; });
+regs.forEach(r => { r.rgb = hex2rgb(r.color); r.light = lighten(r.rgb, .35); r.cm = r.m; r.members = []; r.shortDe = r.sd || SHORT[r.anchor] || r.de.split(/[ ,&]/)[0]; Object.defineProperty(r, 'short', { get() { return LANG === 'en' ? (r.short_en || T(r.shortDe)) : r.shortDe; }, enumerable: true, configurable: true }); r.bcx = r.cx; r.bcy = r.cy; r.brad = r.rad; r.tcx = r.cx; r.tcy = r.cy; r.trad = r.rad; r.act = r.n; });
 scs.forEach(s => { s.rgb = hex2rgb(regs[s.reg].color); s.light = lighten(s.rgb, .4); s.cm = s.m; s.members = []; s.bcx = s.cx; s.bcy = s.cy; s.brad = s.rad; s.tcx = s.cx; s.tcy = s.cy; s.trad = s.rad; s.act = s.n; });
 art.forEach((a, i) => {
   a.i = i; a.rgb = hex2rgb(a.c); a.c0 = a.c; a.rgb0 = a.rgb; a.cm = a.m; a.cs = a.st; a.sc = 1; a.tsc = 1; a.rank = i + 1; a.reg = regs[a.r]; a.scn = scs[a.s]; a.nbs = a.nb;
@@ -1595,7 +1596,7 @@ function detailHTML() {
 function homeHTML() {
   const ta = artOrder.slice(0, 5).map(i => artistRow(art[i], barVal(art[artOrder[0]]))).join('');
   const tt = trkOrder.slice(0, 5).map(i => trackRow(trk[i], barVal(trk[trkOrder[0]]), 0, { artist: true })).join('');
-  return rangeBadge() + '<div class="hero"><div><h2>Willkommen auf deiner Klangkarte</h2><div class="sub">Klicke einen Artist, Song oder Kontinent an – oder nutze die Suche oben.</div></div></div>'
+  return rangeBadge() + '<div class="hero"><div><h2>Willkommen auf deiner Tunelands-Karte</h2><div class="sub">Klicke einen Artist, Song oder Kontinent an – oder nutze die Suche oben.</div></div></div>'
     + '<div class="sect"><h3>Meistgehörte Artists</h3>' + ta + '</div><div class="sect"><h3>Meistgehörte Songs</h3>' + tt + '</div>'
     + '<div class="btns"><button class="btn" data-act="tab-top">Alle Bestenlisten</button><button class="btn" data-act="tour">▶ Geführte Tour</button></div>';
 }
@@ -1619,6 +1620,7 @@ function artistHTML(a) {
   const als = a.al.map(k => alb[k]).filter(b => isFull() || b.cm > 0).sort((x, y) => y.cm - x.cm).slice(0, 9);
   if (als.length) h += '<div class="sect"><h3>Alben</h3><div class="alb-grid">' + als.map(b => '<div class="alb" data-go="b' + b.i + '"><span class="th" style="' + thumbStyle(b.t, 100) + ';display:block;border-radius:9px"></span><b>' + esc(b.n) + '</b><span>' + fmtMin(b.cm) + '</span></div>').join('') + '</div></div>';
   if (a.nb.length) h += '<div class="sect"><h3>Liegt nah bei <em>Tippe „?“ für den Grund</em></h3><div class="nb-grid">' + a.nb.map(n => { const b = art[n[0]]; return '<div class="nb" data-go="a' + b.i + '">' + thumbA(b, 46) + '<span>' + esc(b.n) + '</span><i class="why" data-why="' + a.i + '-' + b.i + '" title="Warum liegt ' + esc(b.n) + ' hier?">?</i></div>'; }).join('') + '</div></div>';
+  if (a.gq) h += '<div class="muted gq-note">' + T(a.gq === 1 ? 'Der Kontinent wurde aus deinem Hörverhalten geschätzt, weil stats.fm kein klares Genre kennt. Falsch? Verschiebe den Artist mit „Fehler melden“.' : 'Für diesen Artist ist kein Genre bekannt, deshalb liegt er unter „Unsortiert“. Du kannst ihn mit „Fehler melden“ in den richtigen Kontinent verschieben.') + '</div>';
   h += '<div class="btns"><a class="btn pri" target="_blank" rel="noopener" href="' + spotifyUrl('artist', a.sp, a.n) + '">In Spotify öffnen ↗</a><button class="btn" data-act="center">Auf Karte zeigen</button><button class="btn" data-act="lk-from">Verbindung finden …</button><button class="btn" data-act="art-home">Zum Kontinent zurückholen</button>' + hideBtn('a', a.i) + fixBtn('a', a.i) + '</div>';
   return h;
 }
@@ -1857,8 +1859,8 @@ function tlResize() { const r = tlc.getBoundingClientRect(); const d = Math.min(
 const COARSE = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 function tlColors() {
   return TH.ui === 'light'
-    ? { off0: 'rgba(70,80,110,.42)', off1: 'rgba(70,80,110,.18)', on0: '#8a63d8', on1: '#4a78df', txt: '#5a6280', tick: 'rgba(0,0,0,.25)', hov: 'rgba(0,0,0,.08)', shade: 'rgba(255,255,255,.62)', edge: 'rgba(110,70,200,.9)', grip: '#1d2236', gripT: '#fff', tipbg: 'rgba(255,252,246,.96)', tiptx: '#1a2030' }
-    : { off0: 'rgba(140,150,180,.45)', off1: 'rgba(110,120,150,.25)', on0: '#c4a1ff', on1: '#7ea6ff', txt: '#8c94ab', tick: 'rgba(255,255,255,.25)', hov: 'rgba(255,255,255,.12)', shade: 'rgba(0,0,0,.38)', edge: 'rgba(196,161,255,.9)', grip: '#fff', gripT: '#101424', tipbg: 'rgba(8,10,18,.92)', tiptx: '#eaedf6' };
+    ? { off0: 'rgba(70,80,110,.42)', off1: 'rgba(70,80,110,.18)', on0: '#b08a3c', on1: '#8f6c24', txt: '#5a6280', tick: 'rgba(0,0,0,.25)', hov: 'rgba(0,0,0,.08)', shade: 'rgba(255,255,255,.62)', edge: 'rgba(143,108,36,.95)', grip: '#1d2236', gripT: '#fff', tipbg: 'rgba(255,252,246,.96)', tiptx: '#1a2030' }
+    : { off0: 'rgba(140,150,180,.45)', off1: 'rgba(110,120,150,.25)', on0: '#f0d092', on1: '#d9b36a', txt: '#a3abc0', tick: 'rgba(255,255,255,.25)', hov: 'rgba(255,255,255,.12)', shade: 'rgba(0,0,0,.38)', edge: 'rgba(232,195,122,.95)', grip: '#fff', gripT: '#101424', tipbg: 'rgba(8,10,18,.92)', tiptx: '#eaedf6' };
 }
 const ppd = () => tlW / (tv.b - tv.a + 1);
 function computeBuckets() {
@@ -2630,7 +2632,7 @@ const PDFX = { busy: false, cache: new Map() };
     cur = L.title;
     {
       const tfs = Math.max(34, (x1 - x0) * .02), tx0 = x0 + MG * .6, ty0 = y0 + MT * .42;
-      drawText(cur, 'KLANGKARTE', tx0, ty0, tfs * .34, true, PCOL.sub, false, tfs * .08);
+      drawText(cur, 'TUNELANDS', tx0, ty0, tfs * .34, true, PCOL.sub, false, tfs * .08);
       drawText(cur, HUD.user, tx0, ty0 + tfs * 1.05, tfs, true, PCOL.text, false);
       const rt = rangeText(), s1 = rt + ' · ' + fmt((isFull() ? HUD.minutes : rangeMinutes) / 60) + (LANG === 'en' ? ' h · ' : ' Std. · ') + fmt(isFull() ? HUD.streams : rangeStreams) + ' Streams · ' + (hubs.length + solos.length || tiles.length) + (mode === 'songs' ? ' Songs' : ' Artists');
       drawText(cur, s1, tx0, ty0 + tfs * 1.62, tfs * .36, false, PCOL.sub, false);
@@ -2688,7 +2690,7 @@ const PDFX = { busy: false, cache: new Map() };
     for (const k in ocg) W_.obj(ocg[k], '<< /Type /OCG /Name ' + hex16(OCN[k]) + ' >>');
     W_.obj(idF1, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
     W_.obj(idF2, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-    W_.obj(idInfo, '<< /Title ' + hex16('Klangkarte – ' + HUD.user) + ' /Creator ' + hex16('Klangkarte') + ' /Producer ' + hex16('Klangkarte PDF-Export') + ' >>');
+    W_.obj(idInfo, '<< /Title ' + hex16('Tunelands – ' + HUD.user) + ' /Creator ' + hex16('Tunelands') + ' /Producer ' + hex16('Tunelands PDF-Export') + ' >>');
     const gsIds = {}; for (const q in fillA) { const id = W_.alloc(); gsIds[q] = id; const v = (q / 1000); W_.obj(id, '<< /Type /ExtGState /ca ' + v + ' /CA ' + v + ' >>'); }
     // Bilder
     const imgIds = {};
@@ -2742,7 +2744,7 @@ async function exportPDF(opt) {
     const t0 = performance.now(); const r = await PDFX.build(opt, prog);
     PDFX.last = r;
     if (opt.upload) { await fetch(opt.upload, { method: 'POST', body: r.blob }); }
-    else if (!(await saveFile(r.blob, 'Klangkarte_' + HUD.user + '.pdf'))) { msg.textContent = 'Nicht gespeichert'; return r; }
+    else if (!(await saveFile(r.blob, 'Tunelands_' + HUD.user + '.pdf'))) { msg.textContent = 'Nicht gespeichert'; return r; }
     msg.textContent = 'Fertig · ' + (r.info.bytes / 1048576).toFixed(1) + ' MB · ' + r.info.images + ' Cover · ' + Math.round((performance.now() - t0) / 1000) + ' s';
     return r;
   } catch (e) { console.error(e); msg.textContent = 'Fehler: ' + e.message; }
@@ -3776,7 +3778,7 @@ hideUI();
    (E-Mail oder Formular aus config.js: reportMail, reportUrl); gesammelte Meldungen lassen sich kopieren. Die Meldungen sollen spaeter fuer alle Karten geprueft werden.
    ===================================================================== */
 const FXKEY = 'kk-fix:' + HUD.user;
-const FXS = { a: [], k: [], pv: [], mv: {}, off: {}, sv: {}, gn: {}, rep: [] };          // gespeichert: Schluessel (Spotify-ID oder Name) der korrigierten Artists/Songs, Verschiebungen { artist: kontinent-schluessel }, Meldungen
+const FXS = { a: [], k: [], pv: [], mv: {}, ms: {}, off: {}, sv: {}, gn: {}, rep: [] };          // gespeichert: Schluessel (Spotify-ID oder Name) der korrigierten Artists/Songs, Verschiebungen { artist: kontinent-schluessel }, Meldungen
 const fxKA = a => a.sp || ('n:' + a.n), fxKT = t => t.sp || ('n:' + t.n + '|' + (t.art ? t.art.n : ''));
 const fxKS = s => 'sc:' + (s.n0 != null ? s.n0 : s.de) + '|' + rkey(regs[s.r0 != null ? s.r0 : s.reg]);          // Szenen: Originalname + urspruenglicher Kontinent
 const FX_BY = { a: new Map(), k: new Map(), s: new Map() };
@@ -3784,12 +3786,13 @@ art.forEach(a => FX_BY.a.set(fxKA(a), a.i)); trk.forEach(t => FX_BY.k.set(fxKT(t
 function fxSave() { try { localStorage.setItem(FXKEY, JSON.stringify(FXS)); } catch (e) { } }
 function fxCount() { FX.n = FX.a.size + FX.k.size; }
 /* Zuordnung eines Artists zu einem anderen Kontinent (nur Daten: Mitglieder, Szene, Farbe, Summen) */
-function fxAssign(a, newR, keepScene) {
+function fxAssign(a, newR, keepScene, wantScene) {
   const old = a.r; if (old === newR || !regs[newR]) return false;
   const ro = regs[old], rn = regs[newR]; if (a.r0 == null) { a.r0 = a.r; a.s0 = a.s; a.px00 = a.px0; a.py00 = a.py0; }
   const rm = (arr, v) => { const k = arr.indexOf(v); if (k >= 0) arr.splice(k, 1); };
   rm(ro.members, a.i); if (!keepScene) rm(scs[a.s].members, a.i);
   let best = -1, bd = 1e18; scs.forEach((s, si) => { if (s.reg !== newR) return; const d = Math.hypot(s.bcx - a.bx, s.bcy - a.by); if (d < bd) { bd = d; best = si; } });
+  if (!keepScene && wantScene != null && scs[wantScene] && scs[wantScene].reg === newR) best = wantScene;          // Szene vom Nutzer gewaehlt
   const si = !keepScene && best >= 0 ? best : a.s, sOld = scs[a.s];
   if (!keepScene) { sOld.n = Math.max(0, sOld.n - 1); scs[si].n++; }
   ro.n = Math.max(0, ro.n - 1); rn.n++;
@@ -3857,31 +3860,31 @@ const FXG = new Set();
   try {
     const o = JSON.parse(localStorage.getItem(FXKEY) || 'null'); if (!o) return;
     ['a', 'k', 'pv'].forEach(k => { FXS[k] = Array.isArray(o[k]) ? o[k].filter(x => typeof x === 'string') : []; });
-    FXS.mv = o.mv && typeof o.mv === 'object' ? o.mv : {}; FXS.off = o.off && typeof o.off === 'object' ? o.off : {}; FXS.sv = o.sv && typeof o.sv === 'object' ? o.sv : {}; FXS.gn = o.gn && typeof o.gn === 'object' ? o.gn : {}; FXS.rep = Array.isArray(o.rep) ? o.rep.slice(-200) : [];
+    FXS.mv = o.mv && typeof o.mv === 'object' ? o.mv : {}; FXS.ms = o.ms && typeof o.ms === 'object' ? o.ms : {}; FXS.off = o.off && typeof o.off === 'object' ? o.off : {}; FXS.sv = o.sv && typeof o.sv === 'object' ? o.sv : {}; FXS.gn = o.gn && typeof o.gn === 'object' ? o.gn : {}; FXS.rep = Array.isArray(o.rep) ? o.rep.slice(-200) : [];
   } catch (e) { return; }
   FXS.a.forEach(k => { if (FX_BY.a.has(k)) FX.a.add(FX_BY.a.get(k)); });
   FXS.k.forEach(k => { if (FX_BY.k.has(k)) FX.k.add(FX_BY.k.get(k)); });
   FXS.pv.forEach(k => { const t = FX_BY.k.has(k) ? trk[FX_BY.k.get(k)] : null; if (t && t.pv) { t.pv0 = t.pv; t.pv = ''; } });
-  Object.keys(FXS.mv).forEach(k => { const a = FX_BY.a.has(k) ? art[FX_BY.a.get(k)] : null, r = regs.find(r => rkey(r) === FXS.mv[k]); if (a && r && fxAssign(a, r.id) && FXS.off[k]) fxRebase(a, FXS.off[k]); });
+  Object.keys(FXS.mv).forEach(k => { const a = FX_BY.a.has(k) ? art[FX_BY.a.get(k)] : null, r = regs.find(r => rkey(r) === FXS.mv[k]); if (a && r && fxAssign(a, r.id, false, FXS.ms[k] && FX_BY.s.has(FXS.ms[k]) ? FX_BY.s.get(FXS.ms[k]) : null) && FXS.off[k]) fxRebase(a, FXS.off[k]); });
   Object.keys(FXS.sv).forEach(k => { const s = FX_BY.s.has(k) ? scs[FX_BY.s.get(k)] : null, r = regs.find(r => rkey(r) === FXS.sv[k]); if (s && r && fxAssignScene(s, r.id)) s.members.forEach(i => { const o = FXS.off[fxKA(art[i])]; if (o) fxRebase(art[i], o); }); });
   Object.keys(FXS.gn).forEach(k => { const t = k[0], key = k.slice(2), o = t === 'a' ? (FX_BY.a.has(key) ? art[FX_BY.a.get(key)] : null) : t === 'k' ? (FX_BY.k.has(key) ? trk[FX_BY.k.get(key)] : null) : (FX_BY.s.has(key) ? scs[FX_BY.s.get(key)] : null); if (o) fxGenreSet(t, o, FXS.gn[k], false); });
   rcGeo(); fxCount();
 })();
 /* Verschieben mit der Simulation: der Artist fliegt zum naechsten Mitglied des Zielkontinents, die Nachbarn weichen aus */
-function fxFly(a, newR, done) {
+function fxFly(a, newR, done, sid) {
   const s = RSIM; if (s.on) { rcSimRun(1200); if (s.on) { rcSimStop(); rcApply(); rcSimFinish(); } }
-  let tgt = null, bd = 1e18; regs[newR].members.forEach(j => { if (j === a.i) return; const b = art[j], d = Math.hypot(b.bx - a.bx, b.by - a.by); if (d < bd) { bd = d; tgt = b; } });
+  let tgt = null, bd = 1e18; (sid != null && scs[sid] && scs[sid].members.length > 1 ? scs[sid].members : regs[newR].members).forEach(j => { if (j === a.i) return; const b = art[j], d = Math.hypot(b.bx - a.bx, b.by - a.by); if (d < bd) { bd = d; tgt = b; } });
   if (!tgt) { if (done) done(); return; }
   if (RC.edit) rcEdit(false);
   rcSimStop(); rcGeo(); rcSimInit([a.i]); rcSetGroup(RSIM.R - 1, 'artist'); RSIM.on = true;
   RSIM.hx = tgt.bx - a.bx; RSIM.hy = tgt.by - a.by; RSIM.release = true; RSIM.done = () => { fxLand(a); fxSave(); rcSave(); if (done) done(); };
   rcSimLoop();
 }
-function fxMoveTo(a, newR) {
+function fxMoveTo(a, newR, sid) {
   const k = fxKA(a), regKey = rkey(regs[newR]);
-  if (!fxAssign(a, newR)) return;
-  if (a.r0 === newR) delete FXS.mv[k]; else FXS.mv[k] = regKey;          // zurueck im Ursprungskontinent: Eintrag entfaellt
-  fxSave(); fxRefresh(); fxFly(a, newR, () => { fxRefresh(); applyLayout({ fit: false }); if (drawerTab === 'detail' || drawerTab === 'settings') renderDrawer(); });
+  if (!fxAssign(a, newR, false, sid)) return;
+  if (a.r0 === newR) { delete FXS.mv[k]; delete FXS.ms[k]; } else { FXS.mv[k] = regKey; if (sid != null && scs[sid] && a.s === sid) FXS.ms[k] = fxKS(scs[sid]); else delete FXS.ms[k]; }          // zurueck im Ursprungskontinent: Eintrag entfaellt
+  fxSave(); fxRefresh(); fxFly(a, newR, () => { fxRefresh(); applyLayout({ fit: false }); if (drawerTab === 'detail' || drawerTab === 'settings') renderDrawer(); }, sid);
 }
 /* ---------- Dialog ---------- */
 function fixBtn(t, i) { return '<button class="btn" data-fix="' + t + i + '">Fehler melden</button>'; }
@@ -3908,8 +3911,12 @@ function fxOpen(t, i) {
   $('fx-opts').innerHTML = opts.map((p, k) => '<label class="fx-opt"><input type="radio" name="fx-kind" value="' + p[0] + '"' + (k === 0 ? ' checked' : '') + '><span>' + p[1] + '</span></label>').join('');
   const cur = isA ? o.r : isS ? o.reg : -1;
   $('fx-reg').innerHTML = '<option value="">' + esc(T('Kontinent beibehalten')) + '</option>' + regs.filter(r => r.id !== cur).sort((x, y) => y.cm - x.cm).map(r => '<option value="' + r.id + '">' + esc(r.name) + '</option>').join('');
-  $('fx-regl').classList.toggle('hidden', t === 'k');
+  $('fx-regl').classList.toggle('hidden', t === 'k'); fxScenes();
   $('fx-sug').value = (isA ? o.gx : t === 'k' ? o.gx : null) ? (isA || t === 'k' ? o.gx.join(', ') : '') : ''; $('fx-note').value = ''; $('fx-send').checked = true; fxSync(); el.classList.add('show');
+}
+function fxScenes() {
+  const v = $('fx-reg').value, show = fxCur && fxCur.t === 'a' && v !== '' && regs[+v]; $('fx-scl').classList.toggle('hidden', !show); if (!show) return;
+  $('fx-scn').innerHTML = '<option value="">' + esc(T('Passende Szene automatisch')) + '</option>' + regs[+v].sc.map(id => scs[id]).filter(s => s && s.n > 0).sort((x, y) => y.n - x.n).map(s => '<option value="' + s.id + '">' + esc(s.name) + ' (' + s.n + ')</option>').join('');
 }
 function fxSync() { const k = (document.querySelector('input[name="fx-kind"]:checked') || {}).value; $('fx-genre').classList.toggle('hidden', !(fxCur && k === 'genre')); }
 function fxClose() { $('fixdlg').classList.remove('show'); fxCur = null; }
@@ -3921,7 +3928,7 @@ function fxApply() {
     if (!rv && !txt) { toast('Bitte einen Kontinent wählen oder ein Genre eingeben'); return; }
     fxClose(); const nm = rep.name;
     if (txt) fxGenreSet(t, o, txt, true);
-    if (rv) { const r = +rv; rep.to = regs[r].name; if (isA) fxMoveTo(o, r); else fxMoveScene(o, r); toast(T('Korrigiert:') + ' ' + nm + ' → ' + regs[r].name); }
+    if (rv) { const r = +rv; rep.to = regs[r].name; if (isA) fxMoveTo(o, r, $('fx-scn').value === '' ? null : +$('fx-scn').value); else fxMoveScene(o, r); toast(T('Korrigiert:') + ' ' + nm + ' → ' + regs[r].name); }
     else toast(T('Korrigiert:') + ' ' + nm + ' → ' + txt);
   } else if (kind === 'hide') {
     fxClose(); if (isA) { FXS.a.push(fxKA(o)); FX.a.add(i); } else { FXS.k.push(fxKT(o)); FX.k.add(i); }
@@ -3965,7 +3972,7 @@ document.addEventListener('click', e => {
 });
 $('fx-cancel').onclick = fxClose; $('fx-go').onclick = fxApply;
 $('fixdlg').addEventListener('click', e => { if (e.target.id === 'fixdlg') fxClose(); });
-$('fixdlg').addEventListener('change', fxSync);
+$('fixdlg').addEventListener('change', e => { if (e.target.id === 'fx-reg') fxScenes(); fxSync(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('fixdlg').classList.contains('show')) fxClose(); });
 
 /* =====================================================================
@@ -4478,7 +4485,7 @@ $('help').addEventListener('click', e => { if (e.target.id === 'help') $('help')
   document.addEventListener('fullscreenchange', () => ['t-full', 't-full2'].forEach(id => { const b = $(id); if (b) b.classList.toggle('on', !!document.fullscreenElement); }));
 })();
 $('t-shot').onclick = () => {
-  draw(); cv.toBlob(async b => { if (await saveFile(b, 'Klangkarte_' + HUD.user + '.png')) toast('Ansicht gespeichert'); });
+  draw(); cv.toBlob(async b => { if (await saveFile(b, 'Tunelands_' + HUD.user + '.png')) toast('Ansicht gespeichert'); });
 };
 if (IS_ART) {                                                      // im Artefakt: Speichern nur ueber die Downloads-Faehigkeit des Viewers (sonst Knoepfe ausblenden)
   if ($('t-live')) $('t-live').remove();

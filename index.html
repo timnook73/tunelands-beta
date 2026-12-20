@@ -5,69 +5,80 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex, nofollow">
-<title>Klangkarte – deine Musik als Landkarte</title>
-<meta name="description" content="Deine Hörhistorie als interaktive Landkarte: ähnliche Artists liegen nebeneinander, die Größe zeigt deine Hörzeit. Mit stats.fm in einer Minute erstellt.">
-<meta property="og:title" content="Klangkarte – deine Musik als Landkarte">
-<meta property="og:description" content="Jeder Artist, jeder Song, den du je gehört hast – als Karte.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23c4a1ff'/%3E%3Cstop offset='1' stop-color='%237ea6ff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b0e18'/%3E%3Ccircle cx='32' cy='32' r='11' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%237ea6ff' stroke-opacity='.5' stroke-dasharray='2 5' stroke-width='2'/%3E%3Ccircle cx='51' cy='22' r='4' fill='%23ffc9a3'/%3E%3Ccircle cx='15' cy='41' r='3' fill='%23ff9fb5'/%3E%3C/svg%3E">
-<meta name="theme-color" content="#070910">
+<title>Tunelands – deine Musik als Landkarte</title>
+<meta name="description" content="Tunelands macht aus deiner Hörhistorie eine interaktive Landkarte: ähnliche Artists liegen nebeneinander, Genres bilden Kontinente, die Größe zeigt deine Hörzeit. Mit stats.fm in einer Minute erstellt.">
+<meta property="og:title" content="Tunelands – deine Musik als Landkarte">
+<meta property="og:description" content="Jeder Artist, den du gehört hast, ein Punkt auf deiner eigenen Landkarte.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23080b14'/%3E%3Cellipse cx='32' cy='33' rx='26' ry='9' fill='none' stroke='%23ebeef6' stroke-opacity='.55' stroke-width='2' transform='rotate(-24 32 33)'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23b9a8ff'/%3E%3Ccircle cx='51' cy='17' r='4' fill='%238fd3ff'/%3E%3Ccircle cx='12' cy='45' r='3.2' fill='%23ffc9a3'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#080b14">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/newsreader-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css" data-landing-css>
 <script>try{var l=localStorage.getItem('kk-lang')||(/^de/i.test(navigator.language||'')?'de':'en');document.documentElement.lang=l}catch(e){}</script>
 </head>
 <body>
 <div id="landing">
-  <header class="top"><a class="brand" href="./"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="lg"><stop offset="0" stop-color="#c4a1ff"/><stop offset="1" stop-color="#7ea6ff"/></radialGradient></defs><circle cx="32" cy="32" r="11" fill="url(#lg)"/><circle cx="32" cy="32" r="22" fill="none" stroke="#7ea6ff" stroke-opacity=".55" stroke-dasharray="2 5" stroke-width="2"/><circle cx="51" cy="22" r="4" fill="#ffc9a3"/><circle cx="15" cy="41" r="3" fill="#ff9fb5"/></svg><span class="l-de">Klangkarte</span><span class="l-en">Tunelands</span><span class="betachip" id="betachip" hidden>Beta</span></a><button id="menu" class="menubtn" type="button" aria-label="Menü" aria-expanded="false"><i></i><i></i><i></i></button><nav id="nav"><a href="how.html"><span class="l-de">So geht’s</span><span class="l-en">How it works</span></a><a href="gallery.html"><span class="l-de">Galerie</span><span class="l-en">Gallery</span><em class="soonchip"><span class="l-de">bald</span><span class="l-en">soon</span></em></a><a href="friends.html"><span class="l-de">Freunde</span><span class="l-en">Friends</span><em class="soonchip"><span class="l-de">bald</span><span class="l-en">soon</span></em></a><a href="about.html"><span class="l-de">Über uns</span><span class="l-en">About</span></a><a class="profbtn" href="profile.html" aria-label="Profil"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-4.8 6.2-4.8s5.4 1.6 6.2 4.8"/></svg></a><button id="lang" type="button"><span class="l-de">English</span><span class="l-en">Deutsch</span></button></nav></header>
+  <header class="top"><a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="33" rx="29" ry="10" fill="none" stroke="#ebeef6" stroke-opacity=".55" stroke-width="2" transform="rotate(-24 32 33)"/><circle cx="32" cy="32" r="13" fill="#b9a8ff"/><circle cx="52" cy="17" r="4.2" fill="#8fd3ff"/><circle cx="11" cy="45" r="3.4" fill="#ffc9a3"/></svg><span>Tunelands</span><span class="betachip" id="betachip" hidden>Beta</span></a><button id="menu" class="menubtn" type="button" aria-label="Menü" aria-expanded="false"><i></i><i></i><i></i></button><nav id="nav"><a href="how.html"><span class="l-de">So geht’s</span><span class="l-en">How it works</span></a><a href="gallery.html"><span class="l-de">Galerie</span><span class="l-en">Gallery</span><em class="soonchip"><span class="l-de">bald</span><span class="l-en">soon</span></em></a><a href="friends.html"><span class="l-de">Freunde</span><span class="l-en">Friends</span><em class="soonchip"><span class="l-de">bald</span><span class="l-en">soon</span></em></a><a href="about.html"><span class="l-de">Über uns</span><span class="l-en">About</span></a><a class="profbtn" href="profile.html" aria-label="Profil"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-4.8 6.2-4.8s5.4 1.6 6.2 4.8"/></svg></a><button id="lang" type="button"><span class="l-de">English</span><span class="l-en">Deutsch</span></button></nav></header>
 
   <main>
     <section class="hero">
-      <div class="art" aria-hidden="true">
-        <svg class="layer glow g1" viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice" style="transform-origin:29% 43%"><defs><radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#8a6bff" stop-opacity=".55"/><stop offset="1" stop-color="#8a6bff" stop-opacity="0"/></radialGradient></defs><circle cx="210" cy="240" r="260" fill="url(#g1)"/></svg>
-        <svg class="layer glow g2" viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice" style="transform-origin:69% 32%"><defs><radialGradient id="g2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff8f6b" stop-opacity=".45"/><stop offset="1" stop-color="#ff8f6b" stop-opacity="0"/></radialGradient></defs><circle cx="500" cy="180" r="230" fill="url(#g2)"/></svg>
-        <svg class="layer glow g3" viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice" style="transform-origin:65% 71%"><defs><radialGradient id="g3" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3fd6c4" stop-opacity=".4"/><stop offset="1" stop-color="#3fd6c4" stop-opacity="0"/></radialGradient></defs><circle cx="470" cy="400" r="240" fill="url(#g3)"/></svg>
-        <svg class="layer orbs" viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-opacity=".16" stroke-dasharray="2 6"><circle cx="210" cy="240" r="120"/><circle cx="210" cy="240" r="175"/><circle cx="500" cy="180" r="100"/><circle cx="470" cy="400" r="140"/></svg>
-        <svg class="layer drift d1" id="dots1" viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice"></svg><svg class="layer drift d2" id="dots2" viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice"></svg><svg class="layer drift d3" id="dots3" viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice"></svg>
-        <svg class="layer tw t1" id="dotsT1" viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice"></svg><svg class="layer tw t2" id="dotsT2" viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice"></svg>
-        <div class="vig"></div>
-      </div>
+      <figure class="hmap" aria-hidden="true">
+        <img src="img/hero-map.webp" srcset="img/hero-map-sm.webp 1000w, img/hero-map.webp 1800w" sizes="(max-width:860px) 100vw, 67vw" width="1800" height="1260" alt="" decoding="async" fetchpriority="high">
+      </figure>
       <div class="inner">
-        <div class="kicker" data-i="hero.kicker">Klangkarte</div>
-        <h1 data-i="hero.title">Deine Musik als Landkarte.</h1>
-        <p class="lead" data-i="hero.lead">Jeder Artist, jeder Song, den du je gehört hast – als Karte.</p>
+        <p class="kicker" data-i="hero.kicker">Der Atlas deiner Musik</p>
+        <h1 data-h="hero.title">Deine Musik als <em>Landkarte</em>.</h1>
+        <p class="lead" data-i="hero.lead">Jeder Artist, den du gehört hast, wird ein Punkt. Ähnliche Musik liegt nebeneinander, Genres bilden Kontinente, und je länger du etwas gehört hast, desto größer wird es.</p>
         <form id="gen" autocomplete="off">
           <label class="field"><span class="pre" data-i="in.prefix">stats.fm/user/</span><input id="user" name="user" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" data-ip="in.placeholder" placeholder="dein-name" aria-label="stats.fm"></label>
-          <button class="go" type="submit"><span data-i="in.go">Karte erstellen</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+          <button class="go" type="submit"><span data-i="in.go">Karte erstellen</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
         </form>
         <div class="cmpbox"><button type="button" id="cmp-toggle" class="linkbtn"><span data-i="in.cmp">+ Mit einem Freund vergleichen</span></button>
           <label class="field hidden" id="cmp-field"><span class="pre" data-i="in.prefix2">Freund auf stats.fm/user/</span><input id="friend" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" data-ip="in.cmp.ph" placeholder="name-des-freundes" aria-label="stats.fm friend"></label></div>
+        <div class="gmode" id="gmode" role="radiogroup" aria-label="Genre">
+          <span class="gm-l" data-i="gm.label">Genre-Zuordnung</span>
+          <button type="button" class="gm on" data-gm="world" role="radio" aria-checked="true"><b data-i="gm.world">Feste Genre-Welt</b><small data-i="gm.world.d">Gleiche Musik, gleiche Karte. Feste Kontinente, Farben und Nachbarn.</small></button>
+          <button type="button" class="gm" data-gm="data" role="radio" aria-checked="false"><b data-i="gm.data">Aus deinen Daten</b><small data-i="gm.data.d">Gruppen entstehen aus deinem Hörverhalten. Kann Fehler enthalten, du kannst jeden Artist verschieben.</small></button>
+        </div>
         <p class="hint" data-i="in.hint">Dein stats.fm-Profil muss öffentlich sein.</p>
         <div id="recent" class="recent hidden"></div>
       </div>
+      <p class="hcap"><b data-i="hero.fig">Abb. 1</b> · <span data-i="hero.cap">Karte von timnook73 · 1.916 Artists</span></p>
+    </section>
+
+    <section class="legend" aria-labelledby="leg-h">
+      <h2 class="sh" id="leg-h" data-i="leg.title">Legende</h2>
+      <ul>
+        <li><svg width="92" height="40" viewBox="0 0 92 40" fill="currentColor" aria-hidden="true"><circle cx="8" cy="31" r="4.5" opacity=".7"/><circle cx="30" cy="27" r="8.5" opacity=".8"/><circle cx="66" cy="20" r="17" opacity=".92"/></svg><h3 data-i="leg.1">Größe</h3><p data-i="leg.1d">Je länger du einen Artist gehört hast, desto größer ist sein Kreis.</p></li>
+        <li><svg width="92" height="40" viewBox="0 0 92 40" fill="currentColor" aria-hidden="true"><circle cx="14" cy="20" r="6" opacity=".9"/><circle cx="27" cy="12" r="3.4" opacity=".7"/><circle cx="29" cy="27" r="4.4" opacity=".8"/><circle cx="40" cy="19" r="2.6" opacity=".6"/><circle cx="21" cy="33" r="2.4" opacity=".55"/><circle cx="82" cy="30" r="5" opacity=".9"/></svg><h3 data-i="leg.2">Nähe</h3><p data-i="leg.2d">Artists, die Hörer oft zusammen hören, liegen nebeneinander.</p></li>
+        <li><svg width="92" height="40" viewBox="0 0 92 40" aria-hidden="true"><circle cx="9" cy="20" r="8" fill="#7ea6f0"/><circle cx="28" cy="20" r="8" fill="#27bfd9"/><circle cx="47" cy="20" r="8" fill="#e68bb3"/><circle cx="66" cy="20" r="8" fill="#ea9a52"/><circle cx="85" cy="20" r="6" fill="#6fc58a"/></svg><h3 data-i="leg.3">Farbe</h3><p data-i="leg.3d">Jede Farbe ist ein Kontinent, also ein Genre wie Indie, Deutschrap oder Elektronik.</p></li>
+      </ul>
     </section>
 
     <section class="demo" id="demo">
-      <div class="dcard">
-        <div class="dtxt"><span class="dbadge" data-i="demo.badge">Demo-Karte</span><h2 data-i="demo.title">Schau dir eine fertige Karte an</h2><p data-i="demo.d">Das ist die Karte von timnook73, der das Projekt baut – als Beispiel, was dich erwartet. Deine eigene Karte erstellst du oben in einer Minute.</p></div>
-        <a id="demo-go" class="go ghostgo" href="https://timnook73.github.io/Klangkarte-App/" rel="noopener"><span data-i="demo.go">Demo-Karte öffnen</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-      </div>
+      <figure class="fig">
+        <img src="img/detail-map.webp" width="1500" height="940" loading="lazy" decoding="async" data-ia="demo.alt" alt="Ausschnitt einer Tunelands-Karte: der Kontinent Deutsch-Indie mit großen und kleinen farbigen Kreisen für Artists, beschriftet mit ihren Namen.">
+        <figcaption><b data-i="demo.fig">Abb. 2</b><span data-i="demo.d">Ausschnitt aus der Karte von timnook73, der das Projekt baut. Auf einer echten Karte zoomst du bis zu einzelnen Songs, die als kleine Monde um ihren Artist kreisen.</span>
+          <a id="demo-go" class="go ghostgo" href="https://timnook73.github.io/Klangkarte-App/" rel="noopener"><span data-i="demo.go">Demo-Karte öffnen</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></figcaption>
+      </figure>
     </section>
 
     <section class="sources">
-      <h2 data-i="src.title">Woher kommen deine Daten?</h2>
-      <div class="cards">
-        <button class="src on" data-src="statsfm" type="button"><b data-i="src.statsfm">stats.fm</b><span data-i="src.statsfm.d">Am schnellsten</span></button>
-        <button class="src" data-src="spotify" id="src-spotify" type="button"><b data-i="src.spotify">Spotify-Datenexport</b><span data-i="src.spotify.d"></span></button>
+      <h2 class="sh" data-i="src.title">Datenquellen</h2>
+      <div class="slist">
+        <button class="src on" data-src="statsfm" type="button"><b data-i="src.statsfm">stats.fm</b><span data-i="src.statsfm.d">Am schnellsten</span><em data-i="src.ok">verfügbar</em></button>
+        <button class="src" data-src="spotify" id="src-spotify" type="button"><b data-i="src.spotify">Spotify-Datenexport</b><span data-i="src.spotify.d"></span><em data-i="src.ok">verfügbar</em></button>
         <button class="src dis" data-src="lastfm" type="button" disabled><b data-i="src.lastfm">Last.fm</b><span data-i="src.lastfm.d"></span><em data-i="src.soon">bald</em></button>
       </div>
     </section>
 
     <section id="how" class="how">
-      <h2 data-i="how.title">In drei Schritten</h2>
+      <h2 class="sh" data-i="how.title">In drei Schritten</h2>
       <ol>
-        <li><b>1</b><div><h3 data-i="how.1">Nutzername eingeben</h3><p data-i="how.1d"></p></div></li>
-        <li><b>2</b><div><h3 data-i="how.2">Berechnen lassen</h3><p data-i="how.2d"></p></div></li>
-        <li><b>3</b><div><h3 data-i="how.3">Erkunden &amp; teilen</h3><p data-i="how.3d"></p></div></li>
+        <li><b>1</b><h3 data-i="how.1">Nutzername eingeben</h3><p data-i="how.1d"></p></li>
+        <li><b>2</b><h3 data-i="how.2">Berechnen lassen</h3><p data-i="how.2d"></p></li>
+        <li><b>3</b><h3 data-i="how.3">Erkunden &amp; teilen</h3><p data-i="how.3d"></p></li>
       </ol>
     </section>
 
@@ -93,7 +104,7 @@
 
 <div id="progress" role="status" aria-live="polite">
   <div class="card">
-    <div class="kicker" data-i="brand">Klangkarte</div>
+    <div class="kicker" data-i="brand">Tunelands</div>
     <h2 data-i="p.title">Deine Musik wird kartiert …</h2>
     <ol id="psteps">
       <li id="ps-profile" data-state="wait"><span class="dot"></span><div><b data-i="p.profile">Profil laden</b><span class="sub"></span><div class="bar"><i></i></div></div></li>

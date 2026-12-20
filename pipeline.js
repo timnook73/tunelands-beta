@@ -426,8 +426,9 @@ KKP.buildClusters = function (Sm, opt) {
     return labels.map(c => m.get(c));
   };
   const all = Array.from({ length: n }, (_, i) => i);
-  let macro = KKP.louvain(n, toAdj(knn(opt.knnMacro ?? 14), all), resMacro, rng);
-  macro = Array.from(renumber(mergeSmall(Array.from(macro), all, minMacro), all));
+  let macro, worldKeys = null, worldStat = null, worldBasis = null;
+  if (opt.genreMode === 'world' && opt.M) { const Wd = KKP.worldAssign(opt.M, Sm, opt); macro = Array.from(Wd.macro); worldKeys = Wd.keys; worldStat = Wd.stat; worldBasis = Wd.basis; }   // feste Genre-Welt
+  else { macro = KKP.louvain(n, toAdj(knn(opt.knnMacro ?? 14), all), resMacro, rng); macro = Array.from(renumber(mergeSmall(Array.from(macro), all, minMacro), all)); }
   const nm = Math.max.apply(null, macro) + 1, sub = new Array(n).fill(0); let nextId = 0;
   for (let c = 0; c < nm; c++) {
     const mem = []; macro.forEach((x, i) => { if (x === c) mem.push(i); });
@@ -442,7 +443,209 @@ KKP.buildClusters = function (Sm, opt) {
     const byName = new Map(); Sm.ids.forEach((a, i) => byName.set(String(opt.names[i]).toLowerCase(), i));
     Object.entries(opt.overrides).forEach(([nm_, ref]) => { const i = byName.get(nm_.toLowerCase()), j = byName.get(String(ref).toLowerCase()); if (i != null && j != null) { macro[i] = macro[j]; sub[i] = sub[j]; } });
   }
-  return { macro: Int32Array.from(macro), sub: Int32Array.from(sub), sym, nm, ns: nextId };
+  return { macro: Int32Array.from(macro), sub: Int32Array.from(sub), sym, nm, ns: nextId, worldKeys, worldStat, worldBasis };
+};
+
+/* ---------- p05w: Feste Genre-Welt ----------
+   Modus "world": Die Kontinente stehen fest (Name, Farbe, Lage auf der Weltkarte). Jeder Artist wird allein anhand seiner Tags
+   einem Kontinent zugeordnet (gleiche Musik = gleiche Zuordnung, unabhaengig von der restlichen Bibliothek).
+   Artists ohne klaren Tag bekommen den Kontinent ihrer sicher zugeordneten Nachbarn (Co-Listening/Aehnlichkeit), sonst "Unsortiert".
+   Zu kleine Kontinente wachsen in ihren Oberkontinent ("up") hinein. Fester Name, feste Farbe, feste Nachbarschaft. */
+KKP.WORLD = (function () {
+  /* k: Schluessel, de/en: Name, hue: Farbton (OKLCH), ax/ay: feste Lage (Einheiten ~ Kontinentabstand), up: Oberkontinent beim Zusammenlegen */
+  const C = [
+    /* Rock & Alternative (links) */
+    { k: 'indie', de: 'Indie-Rock & Alternative', en: 'Indie Rock & Alternative', hue: 262, ax: -3, ay: -1, up: 'rock' },
+    { k: 'shoegaze', de: 'Shoegaze & Dream Pop', en: 'Shoegaze & Dream Pop', hue: 285, ax: -4.6, ay: -2.2, up: 'indie' },
+    { k: 'postpunk', de: 'Post-Punk & Darkwave', en: 'Post-Punk & Darkwave', hue: 305, ax: -3.6, ay: 1.6, up: 'indie' },
+    { k: 'emo', de: 'Emo & Pop-Punk', en: 'Emo & Pop-Punk', hue: 20, ax: -2, ay: 2.6, up: 'punk' },
+    { k: 'punk', de: 'Punk & Hardcore', en: 'Punk & Hardcore', hue: 28, ax: -4.6, ay: 3.2, up: 'rock' },
+    { k: 'metal', de: 'Metal', en: 'Metal', hue: 345, ax: -6, ay: 1, up: 'rock' },
+    { k: 'rock', de: 'Rock & Classic Rock', en: 'Rock & Classic Rock', hue: 238, ax: -5.2, ay: -0.8, up: null },
+    { k: 'folk', de: 'Folk & Singer-Songwriter', en: 'Folk & Singer-Songwriter', hue: 130, ax: -2, ay: -3.6, up: 'indie' },
+    { k: 'country', de: 'Country & Americana', en: 'Country & Americana', hue: 78, ax: -4.2, ay: -4.2, up: 'folk' },
+    { k: 'deutschindie', de: 'Deutsch-Indie & NDW', en: 'German Indie & NDW', hue: 214, ax: -1.4, ay: 0, up: 'indie' },
+    /* Pop (Mitte) */
+    { k: 'pop', de: 'Pop', en: 'Pop', hue: 352, ax: 0, ay: -1, up: null },
+    { k: 'indiepop', de: 'Indie-Pop & Bedroom Pop', en: 'Indie Pop & Bedroom Pop', hue: 330, ax: -1.1, ay: -2.2, up: 'pop' },
+    { k: 'synthpop', de: 'Synthpop & Retro', en: 'Synthpop & Retro', hue: 318, ax: 1.2, ay: -2.6, up: 'pop' },
+    { k: 'deutschpop', de: 'Deutschpop & Schlager', en: 'German Pop & Schlager', hue: 8, ax: -0.6, ay: 1.4, up: 'pop' },
+    { k: 'eurodance', de: 'Eurodance & Europop', en: 'Eurodance & Europop', hue: 338, ax: 2.2, ay: -1.1, up: 'pop' },
+    { k: 'asia', de: 'K-Pop, J-Pop & Asien', en: 'K-Pop, J-Pop & Asia', hue: 358, ax: 1.6, ay: -4.2, up: 'pop' },
+    { k: 'latin', de: 'Latin & Reggaeton', en: 'Latin & Reggaeton', hue: 52, ax: 3.2, ay: -3.2, up: 'pop' },
+    { k: 'afro', de: 'Afrobeats, Reggae & Dancehall', en: 'Afrobeats, Reggae & Dancehall', hue: 112, ax: 4.4, ay: -1.9, up: 'pop' },
+    { k: 'rnb', de: 'R&B, Soul & Funk', en: 'R&B, Soul & Funk', hue: 62, ax: 1.4, ay: 1.6, up: 'pop' },
+    /* Hip-Hop (unten) */
+    { k: 'hiphop', de: 'Hip-Hop & Rap', en: 'Hip-Hop & Rap', hue: 46, ax: 0.6, ay: 3.2, up: null },
+    { k: 'trap', de: 'Trap & Drill', en: 'Trap & Drill', hue: 38, ax: 2.6, ay: 4.2, up: 'hiphop' },
+    { k: 'deutschrap', de: 'Deutschrap', en: 'German Hip-Hop', hue: 70, ax: -1, ay: 4.2, up: 'hiphop' },
+    { k: 'worldrap', de: 'Rap aus aller Welt', en: 'Rap from Around the World', hue: 92, ax: 0.6, ay: 5.4, up: 'hiphop' },
+    { k: 'cloudrap', de: 'Cloud Rap & Emo-Rap', en: 'Cloud Rap & Emo Rap', hue: 14, ax: 3.6, ay: 2.6, up: 'hiphop' },
+    { k: 'lofi', de: 'Lo-Fi & Chillhop', en: 'Lo-Fi & Chillhop', hue: 150, ax: -2.2, ay: 5.2, up: 'hiphop' },
+    { k: 'phonk', de: 'Phonk & Drift', en: 'Phonk & Drift', hue: 24, ax: 4.8, ay: 3.8, up: 'trap' },
+    /* Elektronik (rechts) */
+    { k: 'edm', de: 'Elektronik & EDM', en: 'Electronic & EDM', hue: 205, ax: 5.2, ay: 0.2, up: null },
+    { k: 'house', de: 'House & Disco', en: 'House & Disco', hue: 188, ax: 6.8, ay: -1.4, up: 'edm' },
+    { k: 'techno', de: 'Techno & Tekno', en: 'Techno & Tekno', hue: 222, ax: 6.8, ay: 1.6, up: 'edm' },
+    { k: 'harddance', de: 'Trance & Hard Dance', en: 'Trance & Hard Dance', hue: 236, ax: 7.8, ay: 3.2, up: 'techno' },
+    { k: 'breakcore', de: 'Breakcore, Jungle & Drum\u2019n\u2019Bass', en: 'Breakcore, Jungle & Drum\u2019n\u2019Bass', hue: 172, ax: 5.8, ay: 3, up: 'edm' },
+    { k: 'hyperpop', de: 'Hyperpop & Nightcore', en: 'Hyperpop & Nightcore', hue: 300, ax: 3.8, ay: 0.4, up: 'edm' },
+    { k: 'ambient', de: 'Ambient & Downtempo', en: 'Ambient & Downtempo', hue: 196, ax: 6.4, ay: -3.6, up: 'edm' },
+    { k: 'vapor', de: 'Vaporwave & Witch House', en: 'Vaporwave & Witch House', hue: 276, ax: 4.8, ay: -3.2, up: 'ambient' },
+    /* Weitere */
+    { k: 'jazz', de: 'Jazz, Blues & Swing', en: 'Jazz, Blues & Swing', hue: 84, ax: -3.6, ay: 5.2, up: 'rnb' },
+    { k: 'classical', de: 'Klassik & Oper', en: 'Classical & Opera', hue: 100, ax: -6, ay: 4.6, up: 'ambient' },
+    { k: 'soundtrack', de: 'Soundtrack & Game Music', en: 'Soundtrack & Game Music', hue: 164, ax: -5.6, ay: 6.2, up: 'classical' },
+    { k: 'world', de: 'Weltmusik', en: 'World Music', hue: 120, ax: 7.4, ay: 5.6, up: 'pop' },
+    { k: 'extras', de: 'Weihnachten, Kinder & Extras', en: 'Holiday, Kids & Extras', hue: 40, ax: -7.2, ay: -3, up: 'pop' },
+    { k: 'misc', de: 'Unsortiert', en: 'Unsorted', hue: 250, ax: 0, ay: 7.4, up: null }
+  ];
+  const SH = { indie: ['Indie-Rock', 'Indie Rock'], shoegaze: ['Shoegaze', 'Shoegaze'], postpunk: ['Post-Punk', 'Post-Punk'], emo: ['Emo', 'Emo'], punk: ['Punk', 'Punk'], metal: ['Metal', 'Metal'], rock: ['Rock', 'Rock'], folk: ['Folk', 'Folk'], country: ['Country', 'Country'], deutschindie: ['Deutsch-Indie', 'German Indie'],
+    pop: ['Pop', 'Pop'], indiepop: ['Indie-Pop', 'Indie Pop'], synthpop: ['Synthpop', 'Synthpop'], deutschpop: ['Deutschpop', 'German Pop'], eurodance: ['Eurodance', 'Eurodance'], asia: ['K-/J-Pop', 'K-/J-Pop'], latin: ['Latin', 'Latin'], afro: ['Afro · Reggae', 'Afro · Reggae'], rnb: ['R&B · Soul', 'R&B · Soul'],
+    hiphop: ['Hip-Hop', 'Hip-Hop'], trap: ['Trap', 'Trap'], deutschrap: ['Deutschrap', 'German Rap'], worldrap: ['Weltrap', 'World Rap'], cloudrap: ['Cloud-Rap', 'Cloud Rap'], lofi: ['Lo-Fi', 'Lo-Fi'], phonk: ['Phonk', 'Phonk'], edm: ['Elektronik', 'Electronic'], house: ['House', 'House'], techno: ['Techno', 'Techno'],
+    harddance: ['Trance', 'Trance'], breakcore: ['Breakcore', 'Breakcore'], hyperpop: ['Hyperpop', 'Hyperpop'], ambient: ['Ambient', 'Ambient'], vapor: ['Vaporwave', 'Vaporwave'], jazz: ['Jazz', 'Jazz'], classical: ['Klassik', 'Classical'], soundtrack: ['Soundtrack', 'Soundtrack'], world: ['Weltmusik', 'World'], extras: ['Extras', 'Extras'], misc: ['Unsortiert', 'Unsorted'] };
+  C.forEach(c => { const s = SH[c.k] || [c.de, c.en]; c.sd = s[0]; c.se = s[1]; });
+  const IDX = new Map(C.map((c, i) => [c.k, i]));
+  /* Breite Oberbegriff-Tags von stats.fm (Spotify-Sammelkategorien): zaehlen nur schwach, damit spezifische Tags entscheiden */
+  const AL = {
+    alt: ['indie', 'shoegaze', 'postpunk', 'emo', 'punk', 'metal', 'rock', 'folk', 'country', 'deutschindie', 'indiepop', 'synthpop', 'deutschpop', 'pop', 'hyperpop', 'lofi'],
+    rock: ['rock', 'indie', 'punk', 'metal', 'emo', 'postpunk', 'deutschindie', 'folk', 'country'],
+    pop: ['pop', 'indiepop', 'synthpop', 'deutschpop', 'deutschindie', 'eurodance', 'asia', 'latin', 'rnb', 'afro', 'hyperpop', 'folk'],
+    hh: ['hiphop', 'trap', 'deutschrap', 'worldrap', 'cloudrap', 'lofi', 'phonk', 'rnb'],
+    el: ['edm', 'house', 'techno', 'harddance', 'breakcore', 'hyperpop', 'ambient', 'vapor', 'synthpop', 'eurodance', 'phonk', 'lofi']
+  };
+  const AS = {}; Object.keys(AL).forEach(k => { AS[k] = new Set(AL[k].map(x => IDX.get(x))); });
+  /* Breite Oberbegriff-Tags von stats.fm (Spotify-Sammelkategorien): zaehlen nur schwach und duerfen nur in verwandte Kontinente verfeinert werden */
+  const BROAD = {
+    'alternative': ['indie', .35, 'alt'], 'hip-hop/rap': ['hiphop', .4, 'hh'], 'hip hop': ['hiphop', .4, 'hh'], 'rap': ['hiphop', .6, 'hh'], 'pop': ['pop', .45, 'pop'], 'rock': ['rock', .45, 'rock'], 'electronic': ['edm', .35, 'el'], 'dance': ['edm', .35, 'el'],
+    'indie': ['indie', .6, 'alt'], 'lo-fi': ['lofi', .9], 'r&b/soul': ['rnb', .9], 'soundtrack': ['soundtrack', 1], 'singer/songwriter': ['folk', .9], 'latin': ['latin', .9], 'jazz': ['jazz', 1], 'classical': ['classical', 1]
+  };
+  /* Regeln in dieser Reihenfolge: der erste Treffer gilt. Spezifisches vor Allgemeinem. */
+  const R = [
+    ['phonk', /phonk/],
+    ['hyperpop', /hyperpop|nightcore|jersey club|bounce|brazilian bass|pc music|digicore|glitchcore|bubblegum bass/],
+    ['vapor', /vaporwave|witch house|future funk|seapunk|mallsoft|dreampunk|plunderphonics/],
+    ['breakcore', /breakcore|jungle|drum.?n.?bass|\bdnb\b|breakbeat|speedcore|\bidm\b|glitch|neurofunk|footwork|big beat/],
+    ['harddance', /trance|hardstyle|gabber|happy hardcore|uk hardcore|hard dance|hands up|psytrance|rawstyle|frenchcore|\bgoa\b/],
+    ['techno', /techno|tekno|\brave\b|\bacid\b|\bebm\b/],
+    ['ambient', /ambient|downtempo|chillstep|relaxation|melancholia|chillwave|chillout|new age|\bdrone\b|trip.?hop|dub techno|lounge/],
+    ['eurodance', /eurodance|europop|eurobeat|euro house|hi-?nrg|bubblegum dance|italodance|eurotrance/],
+    ['synthpop', /synth.?pop|synthwave|retrowave|outrun|electroclash|italo|new romantic|futurepop|darksynth/],
+    ['house', /house|disco|uk garage|\b2.?step\b|nu.?disco|\bgarage\b(?! rock)/],
+    ['cloudrap', /cloud rap|emo rap|sad rap|horrorcore|melodic rap|underground hip.?hop|\brage\b|plugg|soundcloud rap|anime rap/],
+    ['worldrap', /(french|spanish|italian|turkish|dutch|polish|russian|swedish|norwegian|danish|arabic|brazilian|portuguese|latin|korean|japanese|czech|romanian|greek|belgian|finnish|hungarian|ukrainian|indian|punjabi|african|nigerian|mexican|argentine|chilean|colombian|swiss|austrian)\s(hip.?hop|rap|trap|drill)/],
+    ['deutschrap', /german (hip.?hop|rap|trap|drill|cloud rap|underground)|deutschrap|deutscher rap/],
+    ['trap', /trap|drill|grime|uk rap|memphis|crunk|chopped and screwed/],
+    ['hiphop', /hip.?hop|\brap\b|boom bap|gangster|conscious|east coast|west coast|southern hip|old school hip|turntablism|jazz rap|alternative hip/],
+    ['lofi', /lo.?fi (indie|rock|punk|emo|pop|folk)/, 'indiepop'],
+    ['lofi', /lo.?fi|chillhop|jazz ?beats|jazzhop|study beats|lofi/],
+    ['rnb', /r&b|\brnb\b|\bsoul\b|neo.?soul|funk|motown|gospel|quiet storm|new jack|urban contemporary/],
+    ['latin', /latin|forr[o\u00f3]|huayno|reggaeton|salsa|bachata|cumbia|merengue|bossa|samba|\bmpb\b|tango|flamenco|corrido|mariachi|urbano|dembow|perreo|sertanejo|pagode|baile funk|bolero|vallenato/],
+    ['afro', /afro|amapiano|highlife|reggae|dancehall|\bska\b(?! punk)|\bdub\b|soca|calypso|zouk|kizomba|ragga|gqom|kuduro|naija|bongo|\brai\b|mbalax/],
+    ['asia', /shibuya-?kei|kay[o\u014d]kyoku|lagu timur|hipdut|k-?pop|j-?pop|c-?pop|j-?rock|j-?rap|k-?rap|k-?indie|k-?r&b|visual kei|anime|city pop|mandopop|cantopop|t-?pop|vocaloid|enka|kayokyoku|\bidol|korean|japanese|chinese|taiwan|hong kong|vietnamese|v-pop|indonesian|filipino|\bopm\b/],
+    ['world', /bollywood|ra[i\u00ef]\b|sea shanties|medieval|worldwide|hindi|punjabi|bhangra|tamil|telugu|arab|turk|arabesk|persian|iranian|kurdish|hebrew|israeli|greek|balkan|turbo.?folk|rebetiko|polka|folklore|fado|celtic|klezmer|gypsy|romani|manele|\bworld\b|traditional|ethnic|african|nordic|slavic|polish|russian|ukrainian|czech|hungarian|romanian|bulgarian|serbian|croatian|bosnian|albanian|georgian|armenian|bangla|nepali|urdu|sufi|qawwali|ghazal|carnatic|hindustani|gamelan|andean|mongolian|throat/],
+    ['extras', /christmas|xmas|weihnacht|holiday|children|kinder|nursery|lullaby|disney|karaoke|halloween|spoken word|comedy|meditation|asmr|podcast|white noise|nature sounds/],
+    ['classical', /baroque pop/, 'indiepop'],
+    ['classical', /cl[a\u00e1]sica|requiem|classical|opera|orchestra|baroque|symphon(?!ic metal|ic rock)|chamber music|string quartet|neoclassical|choral|cello|violin|early music|minimalism|\bpiano$/],
+    ['soundtrack', /soundtrack|movie tunes|nintendocore|\bscore\b|video game|game music|\bost\b|musicals?|broadway|show tunes|cinematic|\bfilm\b|chiptune|8.?bit|\bvgm\b/],
+    ['jazz', /jazz|swing|big band|bebop|\bbop\b|adult standards|vocal jazz|easy listening|exotica|crooner|ragtime|dixieland|\bblues\b(?! rock)/],
+    ['country', /country|americana|bluegrass|honky|outlaw|western|cowboy|nashville|red dirt/],
+    ['punk', /folk punk|ska punk/],
+    ['deutschindie', /german (indie|alternative|rock|punk|post.?punk|singer.?songwriter|emo|folk|shoegaze|electro|new wave)|neue deutsche welle|\bndw\b|deutschrock|hamburger schule|krautrock|deutsch.?indie|liedermacher/],
+    ['deutschpop', /german (pop|dance|party)|deutschpop|schlager|volksmusik|volkst\u00fcmlich|ballermann|apr[e\u00e8]s.?ski|oktoberfest|austropop|mundart/],
+    ['folk', /folk|singer.?songwriter|acoustic|troubadour|anti.?folk|neofolk|freak folk|bard\b/],
+    ['metal', /metal|grindcore|deathcore|djent|mathcore|sludge|\bdoom\b|stoner|thrash|nwobhm|industrial|heavy|power metal|viking/],
+    ['emo', /\bemo\b|midwest emo|pop.?punk|screamo|post.?hardcore|easycore|skate punk|melodic hardcore|math rock|twinkle/],
+    ['punk', /punk(?! rock revival)|hardcore|\boi\b|anarcho|crust|riot grrrl/],
+    ['postpunk', /post.?punk|darkwave|dark wave|cold ?wave|goth|new wave|deathrock|batcave|ethereal|minimal wave|synth.?punk|no wave|dark pop|gloom/],
+    ['shoegaze', /shoegaze|dreamgaze|dreamo|dream pop|slowcore|sadcore|noise pop|nu.?gaze|blackgaze|space rock|post.?rock|hypnagogic|noise rock|ambient pop/],
+    ['indiepop', /indie pop|c86|tape club|bedroom|chamber pop|twee|jangle|power pop|alt.?pop|alternative pop|indietronica|indie electronic|electro.?indie|surf pop|sunshine pop|dream.?pop/],
+    ['indie', /indie|alternative|garage rock|britpop|psychedelic|psych rock|surf rock|madchester|art rock|college rock|new rave|dance.?punk|baggy|slacker|jam band|experimental rock|progressive rock|\bprog\b/],
+    ['rock', /rock|grunge|glam|arena|heartland|rockabilly|boogie|\baor\b|power ballad|pub rock/],
+    ['pop', /\bpop\b|electropop|dance ?pop|variété|variete|ballad|adult contemporary|mellow gold|girl group|boy band|bubblegum|easy pop|vocal/],
+    ['edm', /\bedm\b|electro house|big room|future bass|dubstep|brostep|complextro|moombahton|electro swing|electro|dance|synth|electronic/]
+  ];
+  const rules = R.map(r => ({ c: IDX.get(r[2] || r[0]), rx: r[1] }));
+  const cache = new Map();
+  /* Tag -> [Kontinent-Index, Gewicht] oder null */
+  const tagInfo = tag => {
+    let v = cache.get(tag); if (v !== undefined) return v;
+    const b = BROAD[tag]; if (b) v = [IDX.get(b[0]), b[1], 99, b[2] ? AS[b[2]] : null];
+    else { v = null; for (let q = 0; q < rules.length; q++) if (rules[q].rx.test(tag)) { v = [rules[q].c, 1, q, null]; break; } }
+    cache.set(tag, v); return v;
+  };
+  /* Nachbarschaft der festen Kontinente (0..1) aus der Lage auf der Weltkarte */
+  const link = C.map(a => C.map(b => a === b ? 0 : Math.exp(-(((a.ax - b.ax) ** 2 + (a.ay - b.ay) ** 2) / 7))));
+  return { C, IDX, tagInfo, link, BROAD };
+})();
+
+/* Zuordnung aller Artists zu festen Kontinenten. Eingabe: Sm (Aehnlichkeit), M (Modell, tags2) und opt.
+   Ausgabe: { macro: Int32Array (dicht, nach Minuten absteigend), keys: [Weltschluessel je Kontinent], stat } */
+KKP.worldAssign = function (M, Sm, opt) {
+  opt = opt || {};
+  const W = KKP.WORLD, n = Sm.n, K = W.C.length, misc = W.IDX.get('misc'), mins = Sm.mins;
+  const own = new Array(n), conf = new Float64Array(n), spec = new Uint8Array(n), unmapped = new Map();
+  const tagsOf = i => { const a = M.artists.get(Sm.ids[i]); return a.tags2 || a.genres || []; };
+  /* 1. Tags -> Wertung je Kontinent */
+  for (let i = 0; i < n; i++) {
+    const sc = new Float64Array(K), ri = new Float64Array(K).fill(99); let any = false, hasSpec = false, allow = null;
+    for (const t of new Set(tagsOf(i))) {
+      const r = W.tagInfo(t); if (!r) { unmapped.set(t, (unmapped.get(t) || 0) + 1); continue; }
+      sc[r[0]] += r[1]; any = true; if (r[1] >= .9) { hasSpec = true; if (r[2] < ri[r[0]]) ri[r[0]] = r[2]; }
+      if (r[3]) { if (!allow) allow = new Set(r[3]); else r[3].forEach(x => allow.add(x)); }
+    }
+    own[i] = sc; spec[i] = hasSpec ? 1 : 0;
+    if (any) {
+      let best = -1, bv = 0, tot = 0;
+      for (let c = 0; c < K; c++) { tot += sc[c]; if (sc[c] > bv + 1e-9 || (best >= 0 && Math.abs(sc[c] - bv) <= 1e-9 && sc[c] > 0 && ri[c] < ri[best])) { bv = sc[c]; best = c; } }   // Gleichstand: die speziellere Regel gewinnt
+      conf[i] = bv / tot; own[i].best = best; own[i].bv = bv; own[i].allow = (!hasSpec && allow) ? allow : null;
+    }
+  }
+  /* 2. Nachbarn: Stimmen von sicher zugeordneten Artists (mit spezifischem Tag und klarer Mehrheit) */
+  const label = new Int32Array(n).fill(-1);
+  for (let i = 0; i < n; i++) if (own[i].best >= 0 && spec[i] && conf[i] >= .5) label[i] = own[i].best;
+  /* Gemessen (Leave-one-out auf Tims Daten): Nachbarn allein treffen nur etwa 75-80 %, mit mindestens 3 Stimmen und 60 % Mehrheit etwa 85 %. Darum so streng; der Rest bleibt "Unsortiert". */
+  const vote = (i, src, allow) => {
+    const v = new Float64Array(K); let tot = 0, cnt = 0;
+    for (const [j, w] of Sm.nb[i]) { if (w < .06) continue; const c = src[j]; if (c < 0 || c === misc || (allow && !allow.has(c))) continue; v[c] += w; tot += w; cnt++; }
+    return { v, tot, cnt };
+  };
+  const fin = new Int32Array(n).fill(-1), basis = new Uint8Array(n);       // basis: 1 Tags, 2 Nachbarn (geschaetzt), 0 unsortiert
+  for (let i = 0; i < n; i++) {
+    const o = own[i], weak = !(o.best >= 0) || (o.bv < .9 && !spec[i]);          // keine oder nur breite Tags
+    if (!weak) { fin[i] = o.best; basis[i] = 1; continue; }
+    const { v, tot, cnt } = vote(i, label, o.allow); let nbBest = -1, nbV = 0; for (let c = 0; c < K; c++) if (v[c] > nbV) { nbV = v[c]; nbBest = c; }
+    const nbOk = tot >= .25 && cnt >= 3 && nbV / tot >= .6;
+    if (o.best >= 0 && !nbOk) { fin[i] = o.best; basis[i] = 1; continue; }
+    if (o.best >= 0) {                                                             // breite Tags + Nachbarn: gemeinsam werten
+      const sc = new Float64Array(K); for (let c = 0; c < K; c++) sc[c] = o[c] + 1.2 * v[c] / tot;
+      let bb = o.best, bs = -1; for (let c = 0; c < K; c++) if (sc[c] > bs) { bs = sc[c]; bb = c; }
+      fin[i] = bb; basis[i] = (bb === o.best) ? 1 : 2; continue;
+    }
+    if (nbOk) { fin[i] = nbBest; basis[i] = 2; }
+  }
+  for (let i = 0; i < n; i++) if (fin[i] < 0) { fin[i] = misc; basis[i] = 0; }
+  /* 3. Zu kleine Kontinente in den Oberkontinent (Kette "up"), letzte Stufe: naechster grosser Kontinent nach Lage */
+  const minSize = opt.minMacro ?? Math.max(4, Math.min(12, Math.round(n / 120)));
+  const cnt = () => { const c = new Int32Array(K); for (let i = 0; i < n; i++) c[fin[i]]++; return c; };
+  for (let guard = 0; guard < 60; guard++) {
+    const c = cnt(); let small = -1, sv = 1e9;
+    for (let k = 0; k < K; k++) if (c[k] > 0 && c[k] < minSize && k !== misc && c[k] < sv) { sv = c[k]; small = k; }
+    if (small < 0) break;
+    let to = -1; const upk = W.C[small].up;
+    if (upk) to = W.IDX.get(upk);
+    if (to < 0 || to === small) { let bd = 1e9; for (let k = 0; k < K; k++) { if (k === small || k === misc || c[k] < minSize) continue; const d = (W.C[k].ax - W.C[small].ax) ** 2 + (W.C[k].ay - W.C[small].ay) ** 2; if (d < bd) { bd = d; to = k; } } }
+    if (to < 0) to = misc;
+    for (let i = 0; i < n; i++) if (fin[i] === small) fin[i] = to;
+  }
+  /* "Unsortiert" nur behalten, wenn es genug Artists gibt; sonst in den naechsten Kontinent nach Lage der Nachbarn */
+  const c0 = cnt(); if (c0[misc] > 0 && c0[misc] < minSize) { for (let i = 0; i < n; i++) if (fin[i] === misc) { const { v } = vote(i, fin); let b = -1, bv = 0; for (let c = 0; c < K; c++) if (c !== misc && v[c] > bv) { bv = v[c]; b = c; } if (b >= 0) fin[i] = b; else { let bk = -1, bm = 0; for (let c = 0; c < K; c++) if (c !== misc && c0[c] > bm) { bm = c0[c]; bk = c; } if (bk >= 0) fin[i] = bk; } } }
+  /* 4. Dichte Nummerierung nach Minuten (wie bisher) */
+  const sum = new Map(); for (let i = 0; i < n; i++) sum.set(fin[i], (sum.get(fin[i]) || 0) + mins[i]);
+  const order = Array.from(sum.keys()).sort((a, b) => sum.get(b) - sum.get(a) || a - b), remap = new Map(order.map((c, r) => [c, r]));
+  const macro = Int32Array.from(fin, c => remap.get(c));
+  const stat = { tags: 0, nb: 0, none: 0, unmapped: Array.from(unmapped).sort((a, b) => b[1] - a[1]) }; for (let i = 0; i < n; i++) { if (basis[i] === 1) stat.tags++; else if (basis[i] === 2) stat.nb++; else stat.none++; }
+  return { macro, keys: order.map(c => W.C[c].k), stat, basis: Uint8Array.from(basis) };
 };
 
 /* ---------- p06: Geometrie (Port von layout.py): Einheiten, Orbit-Ringe, globales Layout ---------- */
@@ -500,6 +703,8 @@ KKP.buildLayout = function (M, Sm, Cl, opt) {
   Cl.sym.forEach((m, i) => m.forEach((w, j) => { if (macro[i] !== macro[j]) link[macro[i]][macro[j]] += w; }));
   let lmax = 1e-9; for (let c = 0; c < k; c++) for (let d = 0; d < k; d++) { if (c !== d) link[c][d] /= Math.sqrt(members[c].length * members[d].length); lmax = Math.max(lmax, link[c][d]); }
   for (let c = 0; c < k; c++) for (let d = 0; d < k; d++) link[c][d] /= lmax;
+  const WK = Cl.worldKeys, WA = WK ? WK.map(k => KKP.WORLD.C[KKP.WORLD.IDX.get(k)]) : null;
+  if (WK) for (let c = 0; c < k; c++) for (let d = 0; d < k; d++) link[c][d] = KKP.WORLD.link[KKP.WORLD.IDX.get(WK[c])][KKP.WORLD.IDX.get(WK[d])];   // feste Nachbarschaft
   const area = members.map(mem => mem.reduce((s, i) => s + Math.PI * F[i] * F[i], 0) * 1.62), crad = area.map(a => Math.sqrt(a / Math.PI));
   const L = link.map((r, c) => Array.from(r, (v, d) => c === d ? 0 : -v)); for (let c = 0; c < k; c++) L[c][c] = link[c].reduce((s, v) => s + v, 0);
   const eig = KKP.jacobiEigen(L);
@@ -507,6 +712,8 @@ KKP.buildLayout = function (M, Sm, Cl, opt) {
   const sumRad = crad.reduce((s, v) => s + v, 0);
   let cp = members.map((_, c) => [fiedler[c], third[c]]), pm = 1e-9; cp.forEach(p => { pm = Math.max(pm, Math.abs(p[0]), Math.abs(p[1])); });
   cp = cp.map(p => [p[0] / pm * sumRad * .5 + KKP.util.normal(rng) * 20, p[1] / pm * sumRad * .5 + KKP.util.normal(rng) * 20]);
+  let anc = null;
+  if (WA) { let am = 1e-9; WA.forEach(a => { am = Math.max(am, Math.abs(a.ax), Math.abs(a.ay)); }); anc = WA.map(a => [a.ax / am * sumRad * .5, a.ay / am * sumRad * .5]); cp = anc.map(p => p.slice()); }
   for (let it = 0; it < 1500; it++) {
     const f = cp.map(() => [0, 0]);
     for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) {
@@ -514,7 +721,7 @@ KKP.buildLayout = function (M, Sm, Cl, opt) {
       const att = link[i][j] * (dist - rest) / dist; f[i][0] -= att * dx * .05; f[i][1] -= att * dy * .05;
       const ov = Math.max(0, rest - dist); f[i][0] += ov / dist * dx * .5; f[i][1] += ov / dist * dy * .5;
     }
-    const sc = 1 - it / 1600; for (let i = 0; i < k; i++) { f[i][0] -= cp[i][0] * .002; f[i][1] -= cp[i][1] * .002; cp[i][0] += f[i][0] * sc; cp[i][1] += f[i][1] * sc; }
+    const sc = 1 - it / 1600; for (let i = 0; i < k; i++) { f[i][0] -= cp[i][0] * .002; f[i][1] -= cp[i][1] * .002; if (anc) { f[i][0] -= (cp[i][0] - anc[i][0]) * .015; f[i][1] -= (cp[i][1] - anc[i][1]) * .015; } cp[i][0] += f[i][0] * sc; cp[i][1] += f[i][1] * sc; }
   }
   /* ---- Einheiten platzieren ---- */
   const px = new Float64Array(n), py = new Float64Array(n);
@@ -582,7 +789,7 @@ KKP.buildLayout = function (M, Sm, Cl, opt) {
   let sw = 0, sx = 0, sy = 0; for (let i = 0; i < n; i++) { const w = F[i] * F[i]; sw += w; sx += px[i] * w; sy += py[i] * w; } sx /= sw; sy /= sw;
   for (let i = 0; i < n; i++) { px[i] -= sx; py[i] -= sy; }
   let cxx = 0, cxy = 0, cyy = 0; for (let i = 0; i < n; i++) { const w = F[i] * F[i]; cxx += w * px[i] * px[i]; cxy += w * px[i] * py[i]; cyy += w * py[i] * py[i]; } cxx /= sw; cxy /= sw; cyy /= sw;
-  const ang = .5 * Math.atan2(2 * cxy, cxx - cyy), ca = Math.cos(-ang), sa = Math.sin(-ang);
+  const ang = WK ? 0 : .5 * Math.atan2(2 * cxy, cxx - cyy), ca = Math.cos(-ang), sa = Math.sin(-ang);   // feste Welt: Norden bleibt oben
   for (let i = 0; i < n; i++) { const x = px[i], y = py[i]; px[i] = ca * x - sa * y; py[i] = sa * x + ca * y; }
   const cos2 = (x, y) => [ca * x - sa * y, sa * x + ca * y], cpr = cp.map(p => { const q = cos2(p[0] - sx, p[1] - sy); return q; });
   return { units, px, py, F, cpos: cpr, crad, fiedler, link, ms: Date.now() - t0 };
@@ -686,6 +893,7 @@ KKP.buildData = function (M, Sm, Cl, Ly, opt) {
     const cnt = new Map(); list.forEach(o => { const k = keyOf(o) + '|' + o.name; cnt.set(k, (cnt.get(k) || 0) + 1); });
     list.forEach(o => { if (cnt.get(keyOf(o) + '|' + o.name) > 1) { const t2 = o.sub.split(' · ').slice(0, 2).join(', '); o.name += ' (' + t2 + ')'; o.en += ' (' + t2 + ')'; } });
   };
+  if (Cl.worldKeys) reg.forEach(r => { const wd = KKP.WORLD.C[KKP.WORLD.IDX.get(Cl.worldKeys[r.id])]; r.name = wd.de; r.en = wd.en; r.key = wd.k; r.anchor = 'w:' + wd.k; r.sd = wd.sd; r.short_en = wd.se; });
   disambiguate(reg, () => 0);
   /* ---- Szenen ---- */
   const scMem = Array.from({ length: nsub }, () => []); sub.forEach((s, i) => scMem[s].push(i));
@@ -700,6 +908,7 @@ KKP.buildData = function (M, Sm, Cl, Ly, opt) {
   /* ---- Farben ---- */
   const order = Array.from({ length: nreg }, (_, c) => c).sort((a, b) => Ly.fiedler[a] - Ly.fiedler[b]);
   reg.forEach(r => { const pos = order.indexOf(r.id); r.hue = (12 + 318 * pos / Math.max(1, nreg - 1)) % 360; r.color = NM.oklch(.78, .13, r.hue); });
+  if (Cl.worldKeys) reg.forEach(r => { r.hue = KKP.WORLD.C[KKP.WORLD.IDX.get(Cl.worldKeys[r.id])].hue; r.color = NM.oklch(.78, .13, r.hue); });   // feste Farben je Kontinent
   const hv = reg.map(r => [Math.cos(r.hue * Math.PI / 180), Math.sin(r.hue * Math.PI / 180)]);
   const artCol = ids.map((_, i) => {
     const own = macro[i], cross = new Array(nreg).fill(0); let tot = 0;
@@ -733,6 +942,7 @@ KKP.buildData = function (M, Sm, Cl, Ly, opt) {
       tr: (M.prim.get(a) || []).slice().sort((x, y) => T.get(y).min - T.get(x).min).map(t => tidx.get(t)), ft: (M.feat.get(a) || []).slice().sort((x, y) => T.get(y).min - T.get(x).min).map(t => tidx.get(t)),
       nb, u: imgRef(am.img), fo: am.followers, po: am.pop };
   });
+  if (Cl.worldBasis) art.forEach((o, i) => { if (Cl.worldBasis[i] !== 1) o.gq = Cl.worldBasis[i] === 2 ? 1 : 2; });          // gq: Kontinent geschaetzt (1) bzw. nicht sicher bestimmbar (2)
   const trk = tidList.map(tid => {
     const t = tracks.get(tid), ag = T.get(tid), pa = Sm.idx.get(t.artist_ids[0]); const u = pa !== undefined ? units[pa] : null, b = bestAlb(tid);
     const rec = { n: t.name, a: t.artist_ids.map(x => Sm.idx.get(x)).filter(x => x !== undefined), al: b !== undefined && aidx.has(b) ? aidx.get(b) : -1, m: r1(ag.min), st: ag.n, f: day(ag.first), l: day(ag.last), dy: sparse(ag), sp: t.spotify || '', pv: t.preview || '', d: Math.round(t.dur / 1000), ex: t.explicit ? 1 : 0, p: pa === undefined ? -1 : pa };
@@ -780,7 +990,7 @@ KKP.buildData = function (M, Sm, Cl, Ly, opt) {
   const atlas = { A: { size: [4000, Math.max(1, rowsA) * 40], tile: 40, cols: 100 }, B: { size: [24 * 96, Math.max(1, Math.ceil(lenB / 24)) * 96], tile: 96, cols: 24 }, C: { size: [12 * 192, Math.max(1, Math.ceil(lenC / 12)) * 192], tile: 192, cols: 12 } };
   const plan = { B: topArt.map(i => ['a', i]).concat(topAlb.map(b => ['b', aidx.get(b)])), C: topArt.filter(i => i < NC_TIER).map(i => ['a', i]).concat(topAlb.slice(0, NC_TIER).map(b => ['b', aidx.get(b)])) };
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < n; i++) { x0 = Math.min(x0, px[i]); x1 = Math.max(x1, px[i]); y0 = Math.min(y0, py[i]); y1 = Math.max(y1, py[i]); }
-  const D = { hud, regions: reg, scenes, artists: art, tracks: trkF, albums: alb, edges, tags: tagList, atlas, plan, bounds: [x0, y0, x1, y1], missingAlbums: M.missingAlbums };
+  const D = { genreMode: Cl.worldKeys ? 'world' : 'data', hud, regions: reg, scenes, artists: art, tracks: trkF, albums: alb, edges, tags: tagList, atlas, plan, bounds: [x0, y0, x1, y1], missingAlbums: M.missingAlbums };
   if (M.compare) KKP.addCompare(D, M, { ids, tidKeep: tidList.filter((_, i) => keep[i]), albList }, opt);
   return D;
 };
@@ -928,7 +1138,7 @@ KKP.run = function (raw, opt) {
   const M = step('model', .02, () => KKP.buildModel(raw, opt));
   const Sm = step('similarity', .12, () => KKP.buildSimilarity(M, opt));
   const names = Sm.ids.map(a => M.artists.get(a).name);
-  const Cl = step('cluster', .3, () => KKP.buildClusters(Sm, Object.assign({}, opt, { names })));
+  const Cl = step('cluster', .3, () => KKP.buildClusters(Sm, Object.assign({}, opt, { names, M })));
   const Ly = step('layout', .4, () => KKP.buildLayout(M, Sm, Cl, { seed: opt.seed, iters: opt.iters, onProgress: (k, f) => P('layout', .4 + .5 * f) }));
   const D = step('export', .92, () => KKP.buildData(M, Sm, Cl, Ly, opt));
   D.timing = log; D.totalMs = Date.now() - t0; P('done', 1);
