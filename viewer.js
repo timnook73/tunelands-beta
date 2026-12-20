@@ -478,6 +478,10 @@ const LB = D.bounds.slice();            // aktuelle Layout-Grenzen [x0,y0,x1,y1]
 function availBox() {
   const dw = document.body.classList.contains('drawer-open') && window.innerWidth > 900 ? (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--drawer-w')) + 28) : 0;
   const off = document.body.classList.contains('tl-off'), clean = document.body.classList.contains('clean');
+  if (document.body.classList.contains('mob') && !clean) {
+    const dr = document.body.classList.contains('drawer-open'), full = document.body.classList.contains('sheet-full'), t0 = 78, y1 = dr ? (full ? H - 120 : Math.round(H * .46) - 8) : H - 86 - (off ? 0 : 158);
+    return { x0: 0, x1: W, y0: t0, y1, w: W, h: Math.max(120, y1 - t0), dw: 0 };
+  }
   const top = clean ? 20 : (window.innerWidth > 900 ? 76 : 70), bottom = clean ? 20 : off ? (window.innerWidth > 900 ? 40 : 64) : (window.innerWidth > 900 ? 130 : 120);
   return { x0: 0, x1: W - dw, y0: top, y1: H - bottom, w: W - dw, h: H - bottom - top, dw };
 }
@@ -1545,7 +1549,7 @@ function openDrawer(tab) { body.classList.add('drawer-open'); if (tab) setTab(ta
 function closeDrawer() { body.classList.remove('drawer-open'); }
 function setTab(t, silent) {
   drawerTab = t; document.querySelectorAll('#drawer .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  if (!silent) body.classList.add('drawer-open'); renderDrawer();
+  if (!silent) body.classList.add('drawer-open'); if (typeof mobSheetFor === 'function') mobSheetFor(t); renderDrawer();
   /* aktiven Reiter in der (seitlich scrollbaren) Leiste sichtbar halten, z. B. „Optionen“ am rechten Rand */
   const on = document.querySelector('#drawer .tab.on'), tb = on && on.parentElement;
   if (tb && tb.scrollWidth > tb.clientWidth) { const r = on.getBoundingClientRect(), q = tb.getBoundingClientRect(); if (r.right > q.right) tb.scrollLeft += r.right - q.right + 8; else if (r.left < q.left) tb.scrollLeft -= q.left - r.left + 8; }
@@ -1708,7 +1712,7 @@ function regionsHTML(inner) {
 function selectItem(t, i, opt) {
   opt = opt || {};
   LINKV = null; sel = { t, i }; computeFocus(); drawerTab = 'detail'; document.querySelectorAll('#drawer .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === 'detail'));
-  songLimit = 40; body.classList.add('drawer-open'); renderDrawer(); dbody.scrollTop = 0;
+  songLimit = 40; body.classList.add('drawer-open'); if (typeof mobSheetFor === 'function') mobSheetFor('detail'); renderDrawer(); dbody.scrollTop = 0;
   if (opt.fly !== false) flyToSel();
   requestDraw();
 }
@@ -4633,5 +4637,62 @@ new ResizeObserver(() => { mmResize(); }).observe($('minimap'));
   try { if (!localStorage.getItem('klangkarte-help')) { $('help').classList.add('show'); localStorage.setItem('klangkarte-help', '1'); } } catch (e) { }
 })();
 window.__km = { prof: profileDraw, tick: n => { let c = 0; for (let i = 0; i < n; i++) { stepAnim(16, performance.now() + i * 16); c++; if (!animOn && !solver) break; } return c; }, get solving() { return !!solver; }, S, UI, show, setSetting, applyLayout, get PATH() { return PATH; }, bench: n => { const t = performance.now(); for (let i = 0; i < (n || 20); i++) draw(); return (performance.now() - t) / (n || 20); }, cam, art, trk, alb, regs, scs, selectItem, setRange, fitAll, goto_, focusOn, tourStart, get sel() { return sel; }, frameStats, RC, rcPreset, fixDev: { FX, FXS, isHidA, isHidT, fxMoveTo, fxUndo }, hideDev: { HID, hideSet, hideClear, hideNote }, vid: { stopFly: () => { fly = null; inertia = null; }, get LB() { return LB; }, hopInfo, tagName, LK, lkSet, lkRun, lkReset, clearSel, dijkstra, setClean, requestDraw, computeFocus, get LINKV() { return LINKV; }, get rA() { return rA; }, get rB() { return rB; }, get ND() { return ND; }, HUD, dayDate }, rcDev: { rcTidy, rcReturnArtist, rcSetGroup, rcDropBegin, rcDock, rcGatherStrays, rcSnapshot, rcHandTarget, rcSimFinish, rcSimStop, robustCenter, rcFlowStep, rcGridInit, rcSetMass, RPH, RSIM, rcSimInit, rcSimRun, rcSimStep, rcApply, rcGeo, rcPositions, rcResetPositions, rcContacts, rcCentroids, rcPushGS, rcPushOut, rcCarry, rcIter },mmDbg: () => ({ mmW, mmH, mmDirty, mmw: mm.width, base: mmBase && mmBase.width, frameN, uimm: UI.minimap, glowW: glow.width }), setWho, CMP, live: { LIVE, liveSet, setLive }, pdf: exportPDF, PDFX, lk: { LK, findRoutes, hopInfo, hopLines, graph, dijkstra, get LINKV() { return LINKV; }, set: lkSet, run: lkRun, rand: lkRand } };
+
+/* ---------- Handy-Oberflaeche (Hochformat, <= 700 px): untere Navigation, Bottom-Sheet mit zwei Stufen, Karte im freien Bereich ----------
+   Legt sich als Schicht ueber die bestehende Oberflaeche: body.mob schaltet CSS und availBox() um, die Logik bleibt dieselbe. */
+const MOBQ = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false, addEventListener() { } };
+const isMob = () => document.body.classList.contains('mob');
+const SHEET_TOP = .46;                                   // Anteil der Hoehe, ab dem das halbe Sheet beginnt
+function mobSheetFor(tab) {                              // Details = halbes Sheet (Karte bleibt sichtbar), Listen/Optionen = volles Sheet
+  if (!isMob()) return;
+  document.body.classList.toggle('sheet-full', tab !== 'detail'); mobSync();
+}
+function mobSetFull(on) {
+  document.body.classList.toggle('sheet-full', on); mobSync(); updateZMin();
+  if (!on && sel && document.body.classList.contains('drawer-open')) flyToSel();
+}
+function mobSync() {
+  const b = document.body, open = b.classList.contains('drawer-open'), set = (k, on) => { const e = document.querySelector('#mnav [data-nav="' + k + '"]'); if (e) e.classList.toggle('on', !!on); };
+  set('map', !open && !b.classList.contains('search-open') && b.classList.contains('tl-off'));
+  set('search', b.classList.contains('search-open'));
+  set('top', open && drawerTab !== 'settings' && drawerTab !== 'detail');
+  set('time', !b.classList.contains('tl-off'));
+  set('opts', open && drawerTab === 'settings');
+}
+function mobInit() {
+  const b = document.body, apply = () => {
+    const on = MOBQ.matches; if (on === b.classList.contains('mob')) return;
+    b.classList.toggle('mob', on); if (!on) b.classList.remove('sheet-full');
+    if (!UI.timeline && !on) { }
+    resize(); updateZMin(); if (W) fitAll(false); mobSync();
+  };
+  if (MOBQ.addEventListener) MOBQ.addEventListener('change', apply); else if (MOBQ.addListener) MOBQ.addListener(apply);
+  b.classList.toggle('mob', MOBQ.matches);
+  /* Griff am Sheet: tippen = halb/voll, ziehen nach oben = voll, nach unten = halb bzw. schliessen */
+  const dr = $('drawer'), grab = document.createElement('div'); grab.className = 'grab'; grab.innerHTML = '<i></i>'; dr.insertBefore(grab, dr.firstChild);
+  let g = null;
+  const down = e => { g = { y: e.clientY, t: performance.now() }; try { (e.currentTarget).setPointerCapture(e.pointerId); } catch (x) { } };
+  const up = e => {
+    if (!g) return; const dy = e.clientY - g.y, full = b.classList.contains('sheet-full'); g = null;
+    if (Math.abs(dy) < 8) { mobSetFull(!full); return; }
+    if (dy < -30) mobSetFull(true); else if (dy > 30) { if (full && sel) mobSetFull(false); else { closeDrawer(); mobSync(); } }
+  };
+  [grab, dr.querySelector('.dhead')].forEach(el => { el.addEventListener('pointerdown', ev => { if (ev.target.closest('.tab,.close')) return; down(ev); }); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { g = null; }); });
+  /* Navigation */
+  const nav = $('mnav');
+  nav.addEventListener('click', e => {
+    const bt = e.target.closest('[data-nav]'); if (!bt) return; const k = bt.dataset.nav, open = b.classList.contains('drawer-open');
+    setMenu(false);
+    if (k !== 'search' && b.classList.contains('search-open')) b.classList.remove('search-open');
+    if (k === 'map') { if (open) closeDrawer(); if (!UI.timeline) { } mobSync(); return; }
+    if (k === 'search') { if (open) closeDrawer(); $('t-search').click(); mobSync(); return; }
+    if (k === 'top') { if (open && drawerTab !== 'settings' && drawerTab !== 'detail') closeDrawer(); else { setTab('top'); b.classList.add('sheet-full'); } mobSync(); return; }
+    if (k === 'time') { setTimelineVisible(!UI.timeline); if (!UI.timeline) { } else if (open) closeDrawer(); updateZMin(); fitAll(true); mobSync(); return; }
+    if (k === 'opts') { if (open && drawerTab === 'settings') closeDrawer(); else { setTab('settings'); b.classList.add('sheet-full'); } mobSync(); }
+  });
+  new MutationObserver(() => { if (!b.classList.contains('drawer-open') && b.classList.contains('sheet-full')) b.classList.remove('sheet-full'); mobSync(); }).observe(b, { attributes: true, attributeFilter: ['class'] });
+  mobSync();
+}
+mobInit();
 
 })();

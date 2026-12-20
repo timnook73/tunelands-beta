@@ -30,6 +30,28 @@
     document.body.insertBefore(sky, document.body.firstChild);
   })();
 
+  /* App installieren (Handy, nur Startseite): Android/Chrome ueber beforeinstallprompt, iPhone mit Hinweis auf "Zum Home-Bildschirm" */
+  (function () {
+    if (sub || !/^https?:/.test(location.protocol)) return;
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (standalone || !(window.matchMedia && matchMedia('(max-width: 800px)').matches)) return;
+    try { if (localStorage.getItem('tl-install-off') === '1') return; } catch (e) { }
+    var en = (document.documentElement.lang || 'de').slice(0, 2) === 'en', ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), evt = null;
+    var bar = document.createElement('div'); bar.className = 'inst'; bar.hidden = true;
+    bar.innerHTML = '<img src="icon-192.png" alt="" width="40" height="40"><div class="it"><b>' + (en ? 'Install Tunelands' : 'Tunelands als App') + '</b><span></span></div><button type="button" class="ig"></button><button type="button" class="ix" aria-label="' + (en ? 'Close' : 'Schließen') + '">&times;</button>';
+    var sp = bar.querySelector('span'), go = bar.querySelector('.ig');
+    function show() { document.body.appendChild(bar); bar.hidden = false; }
+    function off() { bar.hidden = true; try { localStorage.setItem('tl-install-off', '1'); } catch (e) { } }
+    bar.querySelector('.ix').addEventListener('click', off);
+    if (ios) {
+      sp.textContent = en ? 'Tap Share, then “Add to Home Screen”.' : 'Tippe auf Teilen, dann „Zum Home-Bildschirm“.'; go.style.display = 'none'; setTimeout(show, 2500);
+    } else {
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); evt = e; sp.textContent = en ? 'Opens like an app, works offline.' : 'Öffnet wie eine App und startet auch offline.'; go.textContent = en ? 'Install' : 'Installieren'; setTimeout(show, 2500); });
+      go.addEventListener('click', function () { if (!evt) return; evt.prompt(); evt.userChoice.then(function () { evt = null; bar.hidden = true; }); });
+      window.addEventListener('appinstalled', function () { bar.hidden = true; });
+    }
+  })();
+
   if (!sub) return;   // Startseite: Sprache, Fußzeile usw. macht app.js
 
   /* Sprache */
