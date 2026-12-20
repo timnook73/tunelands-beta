@@ -394,6 +394,7 @@
     out.push(card(t('Konto', 'Account'), [
       h('p', { text: t('Angemeldet als ', 'Signed in as ') + '@' + p.username + (TL.user && TL.user.email ? ' (' + TL.user.email + ')' : '') }),
       h('p', { class: 'muted' }, [h('a', { href: 'datenschutz.html', text: t('Datenschutz', 'Privacy') }), ' · ', h('a', { href: 'impressum.html', text: t('Impressum', 'Legal notice') })]),
+      h('label', { class: 'acheck' }, [h('input', { type: 'checkbox', checked: (function () { try { return localStorage.getItem('tl-dbg') === '1'; } catch (e) { return false; } })(), onchange: function (ev) { try { localStorage.setItem('tl-dbg', ev.target.checked ? '1' : '0'); } catch (e) { } location.reload(); } }), h('span', { text: t('Anzeige-Diagnose einblenden (hilft bei abgeschnittenem Kopf oder Fuß, bleibt nur auf diesem Gerät)', 'Show display diagnostics (helps if the header or footer is cut off, stays on this device)') })]),
       h('div', { class: 'arow' }, [btn(t('Abmelden', 'Sign out'), function () { TL.signOut(); }), btn(t('Konto löschen', 'Delete account'), async function () {
         if (!confirm(t('Konto endgültig löschen? Profil, gespeicherte Karte, Reaktionen und Freundschaften werden entfernt. Das lässt sich nicht rückgängig machen.', 'Delete your account permanently? Profile, saved map, reactions and friendships are removed. This cannot be undone.'))) return;
         try { await TL.deleteAccount(); state.friends = null; state.myMap = undefined; say(t('Dein Konto wurde gelöscht.', 'Your account has been deleted.')); } catch (e) { say(errText(e), 'err'); }

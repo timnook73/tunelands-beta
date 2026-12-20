@@ -4670,7 +4670,7 @@ window.__km = { prof: profileDraw, tick: n => { let c = 0; for (let i = 0; i < n
 
 /* ---------- Handy-Oberflaeche (Hochformat, <= 700 px): untere Navigation, Bottom-Sheet mit zwei Stufen, Karte im freien Bereich ----------
    Legt sich als Schicht ueber die bestehende Oberflaeche: body.mob schaltet CSS und availBox() um, die Logik bleibt dieselbe. */
-const MOBQ = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false, addEventListener() { } };
+const MOBQ = window.matchMedia && !window.__NOMOB ? window.matchMedia('(max-width: 700px)') : { matches: false, addEventListener() { } };
 const isMob = () => document.body.classList.contains('mob');
 const SHEET_TOP = .46;                                   // Anteil der Hoehe, ab dem das halbe Sheet beginnt
 function mobSheetFor(tab) {                              // Details = halbes Sheet (Karte bleibt sichtbar), Listen/Optionen = volles Sheet
