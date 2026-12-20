@@ -1337,7 +1337,7 @@ KKP.mergeGroup = function (members, opt) {
   let pairSum = 0, pairN = 0; for (let u = 0; u < N; u++) for (let v = u + 1; v < N; v++) { pairSum += pairs[u][v]; pairN++; }
   let shared = 0, sharedAll = 0, minShared = 0, tot = 0;
   art.forEach(a => { const h = KEYS.filter(k => a['m' + k] > 0).length; tot += a.m; if (h >= 2) { shared++; minShared += a.m; } if (h === N) sharedAll++; });
-  const compare = { group: true, keys: KEYS, names, images: members.map(m => m.image || (m.D.profile && m.D.profile.image) || null), score: pairN ? Math.round(pairSum / pairN) : 0, pairs, shared, sharedAll, sharedShare: Math.round(100 * minShared / (tot || 1)),
+  const compare = { group: true, keys: KEYS, names, users: members.map(m => (m.D.hud && m.D.hud.src !== 'spotify' && m.D.hud.user) || null), images: members.map(m => m.image || (m.D.profile && m.D.profile.image) || null), score: pairN ? Math.round(pairSum / pairN) : 0, pairs, shared, sharedAll, sharedShare: Math.round(100 * minShared / (tot || 1)),
     regions: regs.map(r => ({ id: r.id, m: KEYS.map(k => Math.round(regMem[r.id].reduce((s, i) => s + art[i]['m' + k], 0))) })) };
   return { genreMode: 'world', hud: H, regions: regs, scenes: scs, artists: art, tracks: trk, albums: alb, edges, tags, atlas, plan, bounds: [x0, y0, x1, y1], missingAlbums: [], profile: { id: 'group', image: null, name: H.user }, compare };
 };

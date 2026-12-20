@@ -702,3 +702,9 @@ body.mob #live.idle{display:none}
 body.mob #live{padding:8px 10px;gap:10px}
 body.mob #live .lv-cover{width:42px;height:42px}
 body.mob #survey,body.mob #kofi{width:calc(100vw - 16px)}
+#live.grp .lv-row{display:flex;align-items:center;gap:7px;font-size:12.5px;line-height:1.5;min-width:0}
+#live.grp .lv-row i{width:8px;height:8px;border-radius:50%;flex:none}
+#live.grp .lv-row b{font-weight:650;flex:none}
+#live.grp .lv-row span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#live.grp .lv-row.off{opacity:.5}
+#live.grp .lv-t{display:none}

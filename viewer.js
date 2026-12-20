@@ -88,7 +88,7 @@ const I18N_PAIRS = [
   ['Größen und Abstand', 'Sizes and spacing'], ['Größenskala', 'Size scale'], ['Gestaucht', 'Compressed'], ['Verstärkt', 'Amplified'], ['Gestaucht: Kleine Objekte werden größer, große weniger dominant.', 'Compressed: small objects get bigger, big ones less dominant.'], ['Songs und Monde', 'Songs and moons'], ['Abstand der Objekte', 'Spacing of objects'], ['Zieht die Karte auseinander (mehr Freiraum).', 'Pulls the map apart (more space).'], ['Monde: Größe in der Bahn', 'Moons: size in orbit'], ['Kleiner = mehr Luft zwischen den Songs.', 'Smaller = more air between songs.'],
   ['Beschriftung', 'Labels'], ['Artist- und Song-Namen', 'Artist and song names'], ['Dichte der Namen', 'Density of names'], ['Mehr = mehr Namen gleichzeitig.', 'More = more names at once.'], ['Größe der Kontinent-Namen', 'Size of continent names'], ['Szenen-Namen', 'Scene names'], ['Schriftart', 'Font'], ['Standard', 'Default'], ['Rund', 'Rounded'], ['Schriftgröße', 'Font size'],
   ['Farben und Linien', 'Colors and lines'], ['Färbung', 'Coloring'], ['Entdeckung', 'Discovery'], ['Hörzeit: kalt nach warm. Entdeckung: von alt nach neu.', 'Listening time: cold to warm. Discovery: old to new.'], ['Songs als Monde', 'Songs as moons'], ['Orbit-Ringe', 'Orbit rings'], ['Stärke der Linien', 'Line strength'], ['Leuchten und Nebel', 'Glow and haze'],
-  ['Design', 'Theme'], ['Mitternacht', 'Midnight'], ['Tiefschwarz', 'Deep black'], ['Papier', 'Paper'], ['Ozean', 'Ocean'], ['Sterne im Hintergrund', 'Stars in the background'], ['Anzeige', 'Display'], ['Lässt sich auch verschieben und mit dem x schließen.', 'Can also be moved and closed with the x.'], ['Alle Einstellungen zurücksetzen', 'Reset all settings'], ['Einstellungen zurückgesetzt', 'Settings reset'], ['Sprache', 'Language'],
+  ['Design', 'Theme'], ['Erscheinungsbild', 'Appearance'], ['Automatisch folgt der Einstellung deines Geräts.', 'Automatic follows your device setting.'], ['Automatisch', 'Automatic'], ['Hell', 'Light'], ['Dunkel', 'Dark'], ['Mitternacht', 'Midnight'], ['Tiefschwarz', 'Deep black'], ['Papier', 'Paper'], ['Ozean', 'Ocean'], ['Sterne im Hintergrund', 'Stars in the background'], ['Anzeige', 'Display'], ['Lässt sich auch verschieben und mit dem x schließen.', 'Can also be moved and closed with the x.'], ['Alle Einstellungen zurücksetzen', 'Reset all settings'], ['Einstellungen zurückgesetzt', 'Settings reset'], ['Sprache', 'Language'],
   /* --- Hilfe --- */
   ['So funktioniert die Karte', 'How the map works'], ['Jede Fläche ist ein Genre-Kontinent, ähnliche Musik liegt nebeneinander. Je länger du etwas gehört hast, desto größer wird es. Zoom hinein, um Szenen, Artists und ihre einzelnen Songs zu sehen.', 'Every area is a genre continent, similar music sits side by side. The longer you listened to something, the bigger it gets. Zoom in to see scenes, artists and their individual songs.'],
   ['Verschieben', 'Pan'], ['Ziehen oder Pfeiltasten', 'Drag or arrow keys'], ['Zoomen', 'Zoom'], ['Mausrad, Pinch,', 'Mouse wheel, pinch,'], ['Auswählen', 'Select'], ['Klick auf Artist, Song oder Kontinent', 'Click an artist, song or continent'], ['Heranzoomen', 'Zoom in'], ['Doppelklick', 'Double-click'], ['oder', 'or'], ['Strg', 'Ctrl'],
@@ -976,7 +976,7 @@ function ringLinked(b, z, ox, oy, big) {
 function drawFocusOverlay(z, ox, oy) {
   ctx.save();
   if (LINKV) drawLinkOverlay(z, ox, oy);
-  if (LIVE.on && LIVE.cur) drawLiveOverlay(z, ox, oy);
+  if (LIVE.on && (LIVE.cur || LIVE.grp)) drawLiveOverlay(z, ox, oy);
   if (RC.edit && (RC.sel.size || RC.band)) drawEditSel(z, ox, oy);
   const ring = (x, y, r, rgb, w) => { ctx.lineWidth = w; ctx.strokeStyle = rgba(rgb, .95); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.stroke(); };
   const HLC = TH.hl, HLRGB = TH.tint === 'light' ? [255, 255, 255] : [16, 20, 34];
@@ -2758,7 +2758,7 @@ async function exportPDF(opt) {
 function openPdfDialog() { $('pdf').classList.add('show'); $('pdf-prog').classList.add('hidden'); $('pdf-msg').textContent = ''; $('pdf-bar').style.width = '0'; }
 
 /* ---------- Live-Modus: was gerade laeuft, blueht auf der Karte auf (stats.fm /streams/current, kein Spotify-Login noetig) ---------- */
-const LIVE = { on: false, cur: null, follow: true, timer: 0, err: 0, spMap: null, nmMap: null, anMap: null, bloom: 0, count: 0, lastId: null };
+const LIVE = { on: false, grp: null, cur: null, follow: true, timer: 0, err: 0, spMap: null, nmMap: null, anMap: null, bloom: 0, count: 0, lastId: null };
 function liveIndex() {
   if (LIVE.spMap) return;
   LIVE.spMap = new Map(); LIVE.nmMap = new Map(); LIVE.anMap = new Map();
@@ -2785,6 +2785,12 @@ function liveCard() {
 function liveRender() {
   const c = liveCard(), cur = LIVE.cur; c.classList.toggle('hidden', !LIVE.on); c.classList.toggle('idle', !cur);
   if (!LIVE.on) return;
+  if (LIVE.grp) {                                                  // Gruppenkarte: eine Zeile je Mitglied
+    c.classList.toggle('idle', !LIVE.grp.some(g => g.cur)); c.classList.add('grp');
+    $('lv-t').textContent = ''; $('lv-a').innerHTML = LIVE.grp.map(g => '<div class="lv-row' + (g.cur ? '' : ' off') + '"><i style="background:' + rgb2hex(gColor(g.u)) + '"></i><b>' + esc(g.name) + '</b><span>' + (g.cur ? esc(g.cur.name) + ' · ' + esc(g.cur.artists) : T('hört gerade nichts')) + '</span></div>').join('');
+    const lc = LIVE.cur; $('lv-cover').style.cssText = lc ? (lc.img ? 'background:url(' + lc.img + ') center/cover' : (lc.ti != null ? thumbStyle(trk[lc.ti].t, 52) : '')) : ''; if (!lc) $('lv-bar').style.width = '0';
+    return;
+  }
   if (!cur) { $('lv-t').textContent = T('Gerade läuft nichts'); $('lv-a').textContent = LIVE.err > 2 ? T('Keine Verbindung zu stats.fm') : ''; $('lv-cover').style.background = ''; $('lv-bar').style.width = '0'; return; }
   $('lv-t').textContent = cur.name; $('lv-a').textContent = cur.artists + (cur.ai == null ? ' · ' + T('Neu auf deiner Karte') : '');
   const al = cur.ti != null && trk[cur.ti].al >= 0 ? alb[trk[cur.ti].al] : null;
@@ -2799,18 +2805,27 @@ function liveFly() {
   const c = LIVE.cur; if (!c || c.ai == null || PATH === 'songs') return; const a = art[c.ai]; if (isHidA(a)) return;
   if (PATH === 'map') focusOn(a.tx, a.ty, a.k === 1 ? Math.max(a.tR, 8) : Math.max(a.tF * .9, 28), 1.5, 1500); else focusOn(a.tx, a.ty, Math.max(a.tR, 8), 4, 1200);
 }
-function liveSet(item) {
-  const tr = item && item.isPlaying !== false ? item.track : null;
-  if (!tr) { if (LIVE.cur) { LIVE.cur = null; liveRender(); requestDraw(); } return; }
-  const id = tr.id + '|' + (item.progressMs != null ? '' : ''), same = LIVE.cur && LIVE.cur.id === tr.id;
+function liveSet(item, g) {
+  const tgt = g || LIVE, tr = item && item.isPlaying !== false ? item.track : null;
+  if (!tr) { if (tgt.cur) { tgt.cur = null; if (!g) { liveRender(); requestDraw(); } } return; }
+  const same = tgt.cur && tgt.cur.id === tr.id;
   const m = liveMatch(tr), now = performance.now();
-  if (same) { LIVE.cur.prog = item.progressMs || 0; LIVE.cur.at = now; return; }
-  LIVE.cur = { id: tr.id, name: tr.name, artists: (tr.artists || []).map(x => x.name).join(', '), img: ((tr.albums || [])[0] || {}).image || null, dur: tr.durationMs || 0, prog: item.progressMs || 0, at: now, ti: m.ti, ai: m.ai, born: now };
+  if (same) { tgt.cur.prog = item.progressMs || 0; tgt.cur.at = now; return; }
+  tgt.cur = { id: tr.id, name: tr.name, artists: (tr.artists || []).map(x => x.name).join(', '), img: ((tr.albums || [])[0] || {}).image || null, dur: tr.durationMs || 0, prog: item.progressMs || 0, at: now, ti: m.ti, ai: m.ai, born: now };
+  if (g) { tgt.cur.u = g.u; LIVE.cur = tgt.cur; }
   LIVE.bloom = now; LIVE.count++;
   liveRender(); if (LIVE.follow) liveFly(); requestDraw();
 }
 async function livePoll() {
   if (!LIVE.on) return;
+  if (LIVE.grp) {
+    await Promise.all(LIVE.grp.map(async g => {
+      try { const r = await fetch('https://api.stats.fm/api/v1/users/' + encodeURIComponent(g.fm) + '/streams/current', { cache: 'no-store' }); if (!r.ok) throw new Error('http'); g.err = 0; liveSet((await r.json()).item, g); } catch (e) { g.err = (g.err || 0) + 1; }
+    }));
+    let latest = null; LIVE.grp.forEach(g => { if (g.cur && (!latest || g.cur.born > latest.born)) latest = g.cur; });
+    LIVE.cur = latest; LIVE.err = LIVE.grp.every(g => g.err > 2) ? 3 : 0; liveRender(); requestDraw();
+    clearTimeout(LIVE.timer); if (LIVE.on) LIVE.timer = setTimeout(livePoll, document.hidden ? 20000 : 8000); return;
+  }
   try {
     const r = await fetch('https://api.stats.fm/api/v1/users/' + encodeURIComponent(HUD.user) + '/streams/current', { cache: 'no-store' });
     if (!r.ok) throw new Error('http'); const d = await r.json(); LIVE.err = 0; liveSet(d.item);
@@ -2906,17 +2921,22 @@ function syncStart() { if (SYNC.timer) return; SYNC.timer = setInterval(() => { 
 const liveWanted = () => { try { return localStorage.getItem('kk-live') !== '0'; } catch (e) { return true; } };          // Standard: an, bis man ihn selbst ausschaltet
 function setLive(on, quiet) {
   try { localStorage.setItem('kk-live', on ? '1' : '0'); } catch (e) { }
+  if (CMP && CMP.group) LIVE.grp = on ? (CMP.users || []).map((fm, u) => fm ? { u, fm, name: CMP.names[u], cur: null, err: 0 } : null).filter(Boolean) : null;
   LIVE.on = on; $('t-live').classList.toggle('on', on); document.body.classList.toggle('live-on', on); liveCard();
   if (on) { liveIndex(); LIVE.err = 0; liveRender(); livePoll(); LIVE.tick = setInterval(liveTick, 500); if (!quiet) toast('Live-Modus an'); liveSync(false); syncStart(); }
-  else { clearTimeout(LIVE.timer); clearInterval(LIVE.tick); LIVE.cur = null; liveRender(); toast('Live-Modus aus'); }
+  else { clearTimeout(LIVE.timer); clearInterval(LIVE.tick); LIVE.cur = null; if (LIVE.grp) LIVE.grp.forEach(g => { g.cur = null; }); liveRender(); toast('Live-Modus aus'); }
   requestDraw();
 }
 /* Aufbluehen: pulsierende Ringe + Leuchten um den gerade laufenden Artist, Markierung am Song-Mond */
 function drawLiveOverlay(z, ox, oy) {
-  const c = LIVE.cur; if (!c || PATH === 'songs') return;
+  if (LIVE.grp) { LIVE.grp.forEach(g => { if (g.cur) drawLiveOne(g.cur, z, ox, oy); }); return; }
+  if (LIVE.cur) drawLiveOne(LIVE.cur, z, ox, oy);
+}
+function drawLiveOne(c, z, ox, oy) {
+  if (PATH === 'songs') return;
   const now = performance.now(), t = (now - c.born) / 1000;
   if (c.ai == null || isHidA(art[c.ai])) return;
-  const a = art[c.ai], sx = a.x * z + ox, sy = a.y * z + oy, rs = Math.max((PATH === 'map' && a.k === 1 ? a.R * .88 : a.R * Math.max(a.sc, .2)) * z, 7);
+  const a0 = art[c.ai], a = c.u != null && LIVE.grp ? Object.assign(Object.create(a0), { rgb: gColor(c.u) }) : a0, sx = a.x * z + ox, sy = a.y * z + oy, rs = Math.max((PATH === 'map' && a.k === 1 ? a.R * .88 : a.R * Math.max(a.sc, .2)) * z, 7);
   ctx.save();
   const g = ctx.createRadialGradient(sx, sy, rs * .5, sx, sy, rs * 3.6); g.addColorStop(0, rgba(a.rgb, .55)); g.addColorStop(1, rgba(a.rgb, 0));
   ctx.globalAlpha = .6 + .25 * Math.sin(t * 3.2); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, rs * 3.6, 0, 6.2832); ctx.fill();
@@ -4072,6 +4092,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('fixdlg'
 const SKEY = 'klangkarte-einstellungen-v2';
 const DEF = { S: JSON.parse(JSON.stringify(S)), show: JSON.parse(JSON.stringify(show)), UI: { minimap: false, legend: false, mmPos: null, timeline: true } };
 const TRANSIENT = ['view', 'objs', 'who'];      // werden nicht gespeichert (Start immer auf der Karte)
+window.addEventListener('tl-scheme', () => { if (typeof applyTheme === 'function' && TH) applyTheme(); });
+if (window.matchMedia) { const _mq = matchMedia('(prefers-color-scheme: light)'); const _f = () => { if (appearancePref() === 'auto' && TH) applyTheme(); }; _mq.addEventListener ? _mq.addEventListener('change', _f) : _mq.addListener && _mq.addListener(_f); }
 function loadSettings() {
   if (window.innerWidth <= 900) { UI.minimap = false; UI.legend = false; UI.timeline = false; }      // auf dem Handy standardmaessig aus
   try {
@@ -4087,10 +4109,17 @@ function saveSettings() {
 }
 
 /* ---------- Anwenden ---------- */
+/* Hell/Dunkel: Auswahl "tl-appearance" (auto = Systemeinstellung | light | dark), gemeinsam mit der Produktseite (theme.js). Passt das gewaehlte Design nicht zur Auswahl, springt es auf Papier bzw. Mitternacht. */
+function appearancePref() { try { const p = localStorage.getItem('tl-appearance'); if (p === 'light' || p === 'dark') return p; } catch (e) { } return 'auto'; }
+function wantScheme() { const p = appearancePref(); if (p !== 'auto') return p; return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; }
+function themeKey() { const k = THEMES[S.theme] ? S.theme : 'night', w = wantScheme(); return THEMES[k].ui === w ? k : (w === 'light' ? 'paper' : 'night'); }
+function setAppearance(v) { try { localStorage.setItem('tl-appearance', v); } catch (e) { } if (window.tlTheme) window.tlTheme(); applyTheme(); syncSettingsUI(false); }
 function applyTheme() {
-  TH = THEMES[S.theme] || THEMES.night;
-  document.documentElement.setAttribute('data-theme', S.theme);
+  const key = themeKey();
+  TH = THEMES[key];
+  document.documentElement.setAttribute('data-theme', key);
   const meta = document.querySelector('meta[name="color-scheme"]'); if (meta) meta.setAttribute('content', TH.ui === 'light' ? 'light' : 'dark');
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', TH.base);
   dust = null; glowDirty = true; mmDirty = true; drawTimeline(); requestDraw();
 }
 function applyFont() {
@@ -4194,8 +4223,8 @@ function settingsHTML() {
     + rowSwitch('data-show', 'songs', show.songs, 'Songs als Monde') + rowSwitch('data-sw', 'rings', S.rings, 'Orbit-Ringe')
     + rowSwitch('data-show', 'links', show.links, 'Verbindungslinien') + rowRange('linkAmt', 'Stärke der Linien', 0, 2, .1)
     + rowRange('glowAmt', 'Leuchten und Nebel', 0, 2, .1);
-  h += '<div class="sect"><h3>Design</h3></div><div class="theme-grid">'
-    + Object.keys(THEMES).map(k => '<button class="theme-tile' + (S.theme === k ? ' on' : '') + '" data-theme-pick="' + k + '"><div class="sw" style="background:' + THEME_SW[k] + '"><i style="left:16%;top:26%;background:#ffb27a"></i><i style="left:44%;top:50%;background:#8fb6ff;width:9px;height:9px"></i><i style="left:70%;top:24%;background:#c4a1ff;width:15px;height:15px"></i></div>' + THEMES[k].name + '</button>').join('')
+  h += '<div class="sect"><h3>Design</h3></div><div class="set-row"><div class="lb">Erscheinungsbild<small>Automatisch folgt der Einstellung deines Geräts.</small></div><div class="ctrl"><div class="seg sm" data-appear="1">' + [['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(o => '<button data-v="' + o[0] + '" class="' + (appearancePref() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div></div><div class="theme-grid">'
+    + Object.keys(THEMES).map(k => '<button class="theme-tile' + (themeKey() === k ? ' on' : '') + '" data-theme-pick="' + k + '"><div class="sw" style="background:' + THEME_SW[k] + '"><i style="left:16%;top:26%;background:#ffb27a"></i><i style="left:44%;top:50%;background:#8fb6ff;width:9px;height:9px"></i><i style="left:70%;top:24%;background:#c4a1ff;width:15px;height:15px"></i></div>' + THEMES[k].name + '</button>').join('')
     + '</div>' + rowSwitch('data-sw', 'stars', S.stars, 'Sterne im Hintergrund');
   h += '<div class="sect"><h3>Anzeige</h3></div>'
     + rowSwitch('data-ui', 'minimap', UI.minimap, 'Übersicht (Minimap)', 'Lässt sich auch verschieben und mit dem x schließen.') + rowSwitch('data-ui', 'legend', UI.legend, 'Legende');
@@ -4209,7 +4238,8 @@ document.addEventListener('click', e => {
   const lg = e.target.closest('[data-lang] button[data-v]'); if (lg) { setLanguage(lg.dataset.v); return; }
   const b = e.target.closest('[data-set] button[data-v]');
   if (b) { setSetting(b.closest('[data-set]').dataset.set, b.dataset.v, { fromPanel: !!b.closest('#dbody') }); return; }
-  const tp = e.target.closest('[data-theme-pick]'); if (tp) { setSetting('theme', tp.dataset.themePick); return; }
+  const ap = e.target.closest('[data-appear] button[data-v]'); if (ap) { setAppearance(ap.dataset.v); return; }
+  const tp = e.target.closest('[data-theme-pick]'); if (tp) { const k = tp.dataset.themePick; try { localStorage.setItem('tl-appearance', THEMES[k].ui); } catch (e) { } if (window.tlTheme) window.tlTheme(); setSetting('theme', k); applyTheme(); syncSettingsUI(false); return; }
   if (e.target.closest('[data-act="reset-settings"]')) resetSettings();
 });
 document.addEventListener('change', e => {
@@ -4626,7 +4656,7 @@ new ResizeObserver(() => { mmResize(); }).observe($('minimap'));
   $('minimap').classList.toggle('hidden', !UI.minimap); $('legend').classList.toggle('hidden', !UI.legend);
   mmResize(); placeMinimap();
   await loadAtlas(); atlasReady = true;
-  cmpInit(); rcInit(); if (CMP) { $('t-live').remove(); if ($('t-sync')) $('t-sync').remove(); } else if (syncOK()) { if (liveWanted()) setTimeout(() => { if (!LIVE.on) setLive(true, true); }, 1200); else setTimeout(() => liveSync(false), 2500); }
+  cmpInit(); rcInit(); if (CMP && CMP.group) { if ($('t-sync')) $('t-sync').remove(); if ((CMP.users || []).some(Boolean)) { if (liveWanted()) setTimeout(() => { if (!LIVE.on) setLive(true, true); }, 1200); } else $('t-live').remove(); } else if (CMP) { $('t-live').remove(); if ($('t-sync')) $('t-sync').remove(); } else if (syncOK()) { if (liveWanted()) setTimeout(() => { if (!LIVE.on) setLive(true, true); }, 1200); else setTimeout(() => liveSync(false), 2500); }
   if (HUD.src === 'spotify' && $('t-sync')) $('t-sync').remove();
   recolor(); recompute(); rankings(); renderHud(); renderPresets(); renderDrawer(); tlResize(); onRangeChange();
   applyLayout({ instant: true, fit: false }); fitAll(false); syncSettingsUI(); mmResize();

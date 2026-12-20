@@ -127,16 +127,36 @@ window.TLClean = function (D) {
   TL.removeGroupMember = function (gid, uid) { return rpc('remove_group_member', { p_group: gid, p_user: uid }); };
   TL.deleteGroup = function (gid) { return rpc('delete_group', { p_group: gid }); };
 
+  /* Reaktionen: nur vorgegebene Kennungen (kind), kein Freitext. react() schaltet um: 'added' | 'removed' | 'not_friend' | 'too_many' | 'denied' */
+  TL.react = function (toId, target, label, kind) { return rpc('react', { p_to: toId, p_target: target, p_label: String(label || '').slice(0, 120), p_kind: kind }); };
+  TL.reactionsReceived = function (limit) { return rpc('my_reactions', { p_limit: limit || 30 }); };
+  TL.reactionsGiven = function (toId) { return rpc('reactions_given', { p_to: toId }); };
+
   /* ---------- Gespeicherte Karte ---------- */
   var MAX_BYTES = 25 * 1024 * 1024;
   async function gzip(text) { return new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); }
   async function gunzip(buf) { return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
   /* kleiner Steckbrief fuer Listen: keine Rohdaten, nur Summen und die Spitze der Karte */
+  /* Kurzfassung der Karte fuer die Profilseite (muss unter 20 kB bleiben): Kennzahlen, Top-Artists/Songs mit Bildkennung, Kontinent-Anteile, Highlights. v = 2 */
   TL.summarize = function (D) {
-    var h = D.hud || {}, top = (D.artists || []).slice().sort(function (a, b) { return (b.m || 0) - (a.m || 0); }).slice(0, 5).map(function (a) { return a.n || a.name || ''; });
-    var regs = (D.regions || []).slice().sort(function (a, b) { return (b.share || 0) - (a.share || 0); }).slice(0, 6).map(function (r) { return { n: r.name, s: r.share }; });
-    return { streams: h.streams || 0, minutes: h.minutes || 0, artists: h.artists || (D.artists || []).length, tracks: h.tracks || 0, albums: h.albums || 0, first: h.first || null, last: h.last || null, top: top, regions: regs, genreMode: D.genreMode || null };
+    var h = D.hud || {}, A = D.artists || [], T = D.tracks || [], B = D.albums || [], R = D.regions || [];
+    var topA = A.slice().sort(function (a, b) { return (b.m || 0) - (a.m || 0); }).slice(0, 10);
+    var topT = T.slice().sort(function (a, b) { return (b.m || 0) - (a.m || 0); }).slice(0, 8);
+    var regs = R.slice().sort(function (a, b) { return (b.share || 0) - (a.share || 0); }).slice(0, 7).map(function (r) { return { n: r.name || r.de || '', s: Math.round((r.share || 0) * 1000) / 1000, c: r.color0 || r.color || '' }; });
+    var hour = h.hour || [], wd = h.weekday || [], pk = function (arr) { var b = 0; for (var i = 1; i < arr.length; i++) if (arr[i] > arr[b]) b = i; return arr.length ? b : null; };
+    var newest = null; A.forEach(function (a) { if ((a.m || 0) >= 60 && (!newest || (a.f || 0) > (newest.f || 0))) newest = a; });
+    var day0 = h.day0 || 0, dayIso = function (d) { try { return new Date((day0 + d) * 86400000).toISOString().slice(0, 10); } catch (e) { return null; } };
+    return {
+      v: 2, streams: h.streams || 0, minutes: Math.round(h.minutes || 0), artists: h.artists || A.length, tracks: h.tracks || T.length, albums: h.albums || B.length, first: h.first || null, last: h.last || null,
+      top: topA.slice(0, 5).map(function (a) { return a.n || a.name || ''; }), regions: regs, genreMode: D.genreMode || null,
+      img: (D.profile && typeof D.profile.image === 'string' && D.profile.image.length < 300) ? D.profile.image : null,
+      ta: topA.map(function (a) { return { n: a.n || a.name || '', u: a.u || '', m: Math.round(a.m || 0) }; }),
+      tt: topT.map(function (t) { var al = t.al >= 0 ? B[t.al] : null, ar = A[t.p]; return { n: t.n || '', a: ar ? ar.n : '', u: al && al.u || '', m: Math.round(t.m || 0) }; }),
+      hl: { hour: pk(hour), wd: pk(wd), best: h.best_day || null, longest: h.longest ? { m: h.longest.minutes || 0, n: h.longest.n || 0, d: h.longest.date || '' } : null,
+        newest: newest ? { n: newest.n || '', u: newest.u || '', d: dayIso(newest.f || 0), m: Math.round(newest.m || 0) } : null }
+    };
   };
+  TL.friendSummary = async function (id) { var r = await json('GET', '/rest/v1/maps?user_id=eq.' + encodeURIComponent(id) + '&select=summary,updated_at'); return r && r[0] || null; };
   TL.saveMap = async function (D) {
     if (!TL.profile) throw new Error('no_profile');
     var blob = await gzip(JSON.stringify(window.TLClean(D))); if (blob.size > MAX_BYTES) { var e = new Error('too_big'); e.code = 'too_big'; throw e; }
