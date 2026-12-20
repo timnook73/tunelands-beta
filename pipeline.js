@@ -1130,6 +1130,218 @@ KKP.addCompare = function (D, M, I, opt) {
   D.compare = { names: [opt.nameMe || H.user, opt.nameFriend || 'Friend'], images: opt.images || [null, null], score: Math.round(100 * (.5 * Math.sqrt(cosA) + .5 * cosT)), cosArtists: Math.round(cosA * 100), cosGenres: Math.round(cosT * 100), shared, sharedShare: tot ? Math.round(minShared / tot * 100) : 0, regions: reg };
 };
 
+/* ---------- p12: Gruppenkarte aus gespeicherten Karten (2 bis 6 Personen) ----------
+   Eingabe: members = [{ name, image, D }] mit D = fertige Karte je Person (Genre-Modus "world").
+   Ausgabe: eine Karte D im selben Format wie KKP.run, dazu D.compare mit group:true und je Person den Feldern m<Schluessel>, st<Schluessel>, dy<Schluessel> (Schluessel P0..P5).
+   Gleiche Artists/Songs/Alben werden ueber die Spotify-ID (sonst den Namen) zusammengefuehrt. Positionen: jede Karte wird ueber die festen Welt-Kontinente in dasselbe Koordinatensystem
+   gebracht, gemeinsame Artists liegen im gewichteten Mittel; Ueberlappungen loest der Viewer beim Start auf. Mond-Bahnen der Songs werden neu berechnet. */
+KKP.mergeGroup = function (members, opt) {
+  opt = opt || {};
+  const N = members.length;
+  if (N < 2) throw { code: 'groupfew' };
+  members.forEach(m => { if (!m.D || m.D.genreMode !== 'world') throw { code: 'groupmode', name: m.name }; });
+  const KEYS = members.map((_, u) => 'P' + u), W = KKP.WORLD;
+  const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const rR = m => 5 + 5.2 * Math.sqrt(m), rMoon = m => 2 + 3.6 * Math.sqrt(m);
+  const rng = KKP.util.mulberry32(opt.seed || 11);
+  const nm = o => o.de || o.name;
+
+  /* ---- Zeitachse: alle Karten auf den fruehesten ersten Tag beziehen ---- */
+  const day0 = Math.min.apply(null, members.map(m => m.D.hud.day0)), dEnd = Math.max.apply(null, members.map(m => m.D.hud.day0 + m.D.hud.nd)), nd = dEnd - day0;
+  const off = members.map(m => m.D.hud.day0 - day0);
+  const shiftDy = (dy, o) => { if (!o) return dy || []; const out = new Array((dy || []).length); for (let i = 0; i < out.length; i += 3) { out[i] = dy[i] + o; out[i + 1] = dy[i + 1]; out[i + 2] = dy[i + 2]; } return out; };
+  const sumDy = lists => {
+    const mp = new Map();
+    lists.forEach(dy => { for (let i = 0; i < dy.length; i += 3) { const e = mp.get(dy[i]); if (e) { e[0] += dy[i + 1]; e[1] += dy[i + 2]; } else mp.set(dy[i], [dy[i + 1], dy[i + 2]]); } });
+    const out = []; Array.from(mp.keys()).sort((a, b) => a - b).forEach(k => { const e = mp.get(k); out.push(k, r1(e[0]), e[1]); }); return out;
+  };
+
+  /* ---- Koordinaten: jede Karte ueber die festen Kontinent-Anker in ein gemeinsames System ---- */
+  const frame = members.map(m => {
+    const pts = []; m.D.regions.forEach(r => { const wi = W.IDX.get(r.key); if (wi === undefined || !r.n) return; const c = W.C[wi]; pts.push([c.ax, c.ay, r.cx, r.cy, r.n]); });
+    if (pts.length < 3) return { s: 1, tx: 0, ty: 0 };
+    let sw = 0, ax = 0, ay = 0, cx = 0, cy = 0; pts.forEach(p => { sw += p[4]; ax += p[0] * p[4]; ay += p[1] * p[4]; cx += p[2] * p[4]; cy += p[3] * p[4]; }); ax /= sw; ay /= sw; cx /= sw; cy /= sw;
+    let num = 0, den = 0; pts.forEach(p => { num += p[4] * ((p[0] - ax) * (p[2] - cx) + (p[1] - ay) * (p[3] - cy)); den += p[4] * ((p[0] - ax) * (p[0] - ax) + (p[1] - ay) * (p[1] - ay)); });
+    const s = den > 1e-9 && num > 0 ? num / den : 1; return { s, tx: cx - s * ax, ty: cy - s * ay };
+  });
+  const S0 = frame.reduce((a, f) => a + f.s, 0) / N;
+  const tfx = (u, x) => (x - frame[u].tx) / frame[u].s * S0, tfy = (u, y) => (y - frame[u].ty) / frame[u].s * S0;
+
+  /* ---- Tags, Kontinente, Szenen ---- */
+  const tagSet = new Set(); members.forEach(m => (m.D.tags || []).forEach(t => tagSet.add(t)));
+  const tags = Array.from(tagSet).sort(), tagIdx = new Map(tags.map((t, k) => [t, k]));
+  const regInfo = new Map();                                              // Kontinent-Schluessel -> { def, m }
+  members.forEach(m => m.D.regions.forEach(r => { const k = r.key; if (!k) return; const e = regInfo.get(k) || regInfo.set(k, { def: r, m: 0 }).get(k); e.m += r.m || 0; }));
+  const regKeys = Array.from(regInfo.keys()).sort((a, b) => regInfo.get(b).m - regInfo.get(a).m), regIdx = new Map(regKeys.map((k, i) => [k, i]));
+  const regs = regKeys.map((k, i) => { const d = regInfo.get(k).def; return { id: i, name: nm(d), en: d.en, sub: '', anchor: d.anchor, cx: 0, cy: 0, rad: 0, n: 0, key: k, sd: d.sd, short_en: d.short_en, hue: d.hue, color: d.color, m: 0, share: 0, top: [], sc: [], tt: [] }; });
+  const scKeyIdx = new Map(), scs = [];
+  const sceneOf = (u, sid) => {
+    const s = members[u].D.scenes[sid], rk = members[u].D.regions[s.reg].key, key = rk + '|' + nm(s);
+    let i = scKeyIdx.get(key); if (i === undefined) { i = scs.length; scKeyIdx.set(key, i); scs.push({ id: i, reg: regIdx.get(rk), name: nm(s), en: s.en, sub: '', cx: 0, cy: 0, rad: 0, n: 0, m: 0 }); }
+    return i;
+  };
+
+  /* ---- Artists vereinen ---- */
+  const aRec = new Map();                                                 // Schluessel -> { mem: [Artist je Person | null], u0 (Hauptperson) }
+  members.forEach((m, u) => m.D.artists.forEach((a, i) => {
+    const k = a.sp ? 's:' + a.sp : 'n:' + norm(a.n); let e = aRec.get(k); if (!e) { e = { key: k, mem: new Array(N).fill(null), idx: new Array(N).fill(-1) }; aRec.set(k, e); }
+    e.mem[u] = a; e.idx[u] = i;
+  }));
+  const aList = Array.from(aRec.values());
+  aList.forEach(e => {
+    let best = -1, bm = -1; e.mem.forEach((a, u) => { if (a && a.m > bm) { bm = a.m; best = u; } });
+    e.u0 = best; e.pa = e.mem[best]; e.m = 0; e.st = 0; e.mem.forEach(a => { if (a) { e.m += a.m; e.st += a.st; } }); e.m = r1(e.m);
+  });
+  aList.sort((a, b) => b.m - a.m || (a.key < b.key ? -1 : 1));
+  aList.forEach((e, i) => { e.i = i; });
+  const n = aList.length;
+  const aOf = members.map((m, u) => { const mp = new Int32Array(m.D.artists.length).fill(-1); aList.forEach(e => { if (e.idx[u] >= 0) mp[e.idx[u]] = e.i; }); return mp; });
+
+  /* ---- Songs vereinen ---- */
+  const tRec = new Map();
+  members.forEach((m, u) => m.D.tracks.forEach((t, k) => {
+    if (t.p < 0 || aOf[u][t.p] < 0) return;
+    const key = t.sp ? 's:' + t.sp : 'n:' + norm(t.n) + '|' + aList[aOf[u][t.p]].key; let e = tRec.get(key);
+    if (!e) { e = { key, mem: new Array(N).fill(null) }; tRec.set(key, e); } e.mem[u] = t;
+  }));
+  const tList = Array.from(tRec.values());
+  tList.forEach(e => { let best = -1, bm = -1; e.m = 0; e.st = 0; e.mem.forEach((t, u) => { if (t) { e.m += t.m; e.st += t.st; if (t.m > bm) { bm = t.m; best = u; } } }); e.u0 = best; e.pt = e.mem[best]; e.m = r1(e.m); });
+  tList.sort((a, b) => b.m - a.m || (a.key < b.key ? -1 : 1)); tList.forEach((e, k) => { e.i = k; });
+  const nT = tList.length;
+
+  /* ---- Alben vereinen (Schluessel ueber Album-ID oder Name + Artist des Hauptsongs) ---- */
+  const bRec = new Map();
+  members.forEach((m, u) => m.D.albums.forEach((b, k) => {
+    const pa = b.a >= 0 && aOf[u][b.a] >= 0 ? aList[aOf[u][b.a]].key : '';
+    const key = b.sp ? 's:' + b.sp : 'n:' + norm(b.n) + '|' + pa; let e = bRec.get(key);
+    if (!e) { e = { key, mem: new Array(N).fill(null), idx: new Array(N).fill(-1) }; bRec.set(key, e); } e.mem[u] = b; e.idx[u] = k;
+  }));
+  const bList = Array.from(bRec.values());
+  bList.forEach(e => { let best = -1, bm = -1; e.m = 0; e.st = 0; e.mem.forEach((b, u) => { if (b) { e.m += b.m; e.st += b.st; if (b.m > bm) { bm = b.m; best = u; } } }); e.u0 = best; e.pb = e.mem[best]; e.m = r1(e.m); });
+  bList.sort((a, b) => b.m - a.m || (a.key < b.key ? -1 : 1)); bList.forEach((e, k) => { e.i = k; });
+  const nB = bList.length;
+  const bOf = members.map((m, u) => { const mp = new Int32Array(m.D.albums.length).fill(-1); bList.forEach(e => { if (e.idx[u] >= 0) mp[e.idx[u]] = e.i; }); return mp; });
+
+  /* ---- Song-Eintraege (Artists/Alben sind jetzt bekannt) ---- */
+  const per = (rec, get) => { const o = {}; KEYS.forEach((k, u) => { const x = rec.mem[u]; o['m' + k] = x ? r1(x.m) : 0; o['st' + k] = x ? x.st : 0; o['dy' + k] = x ? shiftDy(x.dy, off[u]) : []; }); return o; };
+  const trk = tList.map(e => {
+    const t = e.pt, u = e.u0, a = aOf[u][t.p], seen = new Set(), arts = [];
+    [a].concat(e.mem.flatMap((x, v) => x ? x.a.map(q => aOf[v][q]) : [])).forEach(q => { if (q >= 0 && !seen.has(q)) { seen.add(q); arts.push(q); } });
+    const bu = t.al >= 0 ? bOf[u][t.al] : -1;
+    const dyAll = sumDy(e.mem.map((x, v) => x ? shiftDy(x.dy, off[v]) : []));
+    const o = { n: t.n, a: arts, al: bu, m: e.m, st: e.st, f: Math.min.apply(null, e.mem.filter(Boolean).map(x => x.f)), l: Math.max.apply(null, e.mem.filter(Boolean).map(x => x.l)), dy: dyAll, sp: t.sp || '', pv: t.pv || '', d: t.d, ex: t.ex, p: a, x: 0, y: 0, r: 2, ring: -1, t: 0 };
+    Object.assign(o, per(e)); o.dyB = o.dy; o.mB = o.m; o.stB = o.st; return o;
+  });
+  /* Artist -> Songs (primaer / featuring) */
+  const prim = Array.from({ length: n }, () => []), feat = Array.from({ length: n }, () => []);
+  trk.forEach((t, k) => { prim[t.p].push(k); t.a.forEach(q => { if (q !== t.p) feat[q].push(k); }); });
+  const credited = new Array(n).fill(0); trk.forEach(t => t.a.forEach(q => { credited[q]++; }));
+
+  /* ---- Mond-Bahnen je Hub neu berechnen (wie p06) ---- */
+  const orbit = (Rh, moons) => {
+    if (!moons.length) return { pos: [], F: Rh };
+    const rs = moons.map(t => rMoon(trk[t].m)), gap = 3.4, out = []; let remaining = moons.map((_, i) => i), inner = Rh + 5, ringNo = 0;
+    while (remaining.length) {
+      const r0 = rs[remaining[0]], rho = inner + r0 + gap, circ = 2 * Math.PI * rho, taken = [], takenSet = new Set(); let used = 0;
+      for (const k of remaining) { const w = 2 * rs[k] + gap; if (used + w <= circ * .985 || !taken.length) { taken.push(k); takenSet.add(k); used += w; } }
+      remaining = remaining.filter(k => !takenSet.has(k));
+      let totalW = 0; taken.forEach(k => { totalW += 2 * rs[k] + gap; });
+      const spacing = (circ - totalW) / taken.length; let ang = rng() * 2 * Math.PI;
+      for (const k of taken) { const w = 2 * rs[k] + gap + spacing, aMid = ang + (w / 2) / rho; out.push([moons[k], rho * Math.cos(aMid), rho * Math.sin(aMid), rs[k], ringNo]); ang += w / rho; }
+      let mx = 0; taken.forEach(k => { mx = Math.max(mx, rs[k]); }); inner = rho + mx + 3; ringNo++;
+      if (ringNo > 60) break;
+    }
+    return { pos: out, F: inner };
+  };
+
+  /* ---- Artist-Eintraege ---- */
+  const art = aList.map(e => {
+    const a = e.pa, u = e.u0, regKey = members[u].D.regions[a.r].key;
+    let wx = 0, wy = 0, ww = 0; e.mem.forEach((x, v) => { if (x) { wx += tfx(v, x.x) * x.m; wy += tfy(v, x.y) * x.m; ww += x.m; } });
+    const kind = credited[e.i] === 1 && prim[e.i].length === 1 ? 1 : 0, R = r1(rR(e.m));
+    const o = { n: a.n, x: r1(wx / (ww || 1)), y: r1(wy / (ww || 1)), R, F: R, k: kind, r: regIdx.get(regKey), s: sceneOf(u, a.s), m: e.m, st: e.st, c: a.c, h: -1, hc: -1, g: (a.g || []).map(t => tagIdx.get(members[u].D.tags[t])).filter(t => t !== undefined),
+      sp: a.sp || '', f: Math.min.apply(null, e.mem.filter(Boolean).map(x => x.f)), l: Math.max.apply(null, e.mem.filter(Boolean).map(x => x.l)), dy: sumDy(e.mem.map((x, v) => x ? shiftDy(x.dy, off[v]) : [])),
+      tr: prim[e.i].slice(), ft: feat[e.i].slice(), nb: [], u: a.u || '', fo: a.fo, po: a.po };
+    if (a.gq) o.gq = a.gq;
+    const nbm = new Map();
+    e.mem.forEach((x, v) => { if (x) (x.nb || []).forEach(q => { const j = aOf[v][q[0]]; if (j < 0 || j === e.i) return; const c = nbm.get(j); if (!c || q[1] > c[1]) nbm.set(j, [j, q[1], q[2], q[3], q[4]]); }); });
+    o.nb = Array.from(nbm.values()).sort((p, q) => q[1] - p[1]).slice(0, 8);
+    Object.assign(o, per(e)); o.dyB = o.dy; o.mB = o.m; o.stB = o.st;
+    if (kind === 0 && o.tr.length) { const ob = orbit(R, o.tr); o.F = r1(ob.F); ob.pos.forEach(([t, dx, dy, r, ring]) => { const q = trk[t]; q.x = dx; q.y = dy; q.r = r1(r); q.ring = ring; }); }
+    return o;
+  });
+  trk.forEach((t, k) => { const a = art[t.p]; t.x = r1(a.x + t.x); t.y = r1(a.y + t.y); });          // Mond-Versatz war relativ zum Artist
+  trk.forEach(t => { t.t = t.al >= 0 ? n + t.al : 0; });
+
+  /* ---- Alben-Eintraege ---- */
+  const albTr = Array.from({ length: nB }, () => []); trk.forEach((t, q) => { if (t.al >= 0) albTr[t.al].push(q); });
+  const alb = bList.map(e => {
+    const b = e.pb, tl = albTr[e.i].slice().sort((x, y) => trk[y].m - trk[x].m);
+    const o = { n: b.n, a: tl.length ? trk[tl[0]].p : -1, m: e.m, st: e.st, t: n + e.i, tr: tl, y: b.y || 0, sp: b.sp || '', u: b.u || '', h: -1, hc: -1, f: Math.min.apply(null, e.mem.filter(Boolean).map(x => x.f)), l: Math.max.apply(null, e.mem.filter(Boolean).map(x => x.l)), dy: sumDy(e.mem.map((x, v) => x ? shiftDy(x.dy, off[v]) : [])) };
+    Object.assign(o, per(e)); o.dyB = o.dy; o.mB = o.m; o.stB = o.st; return o;
+  });
+  const artAlb = Array.from({ length: n }, () => []); alb.forEach((b, k) => { if (b.a >= 0) artAlb[b.a].push(k); });
+  art.forEach((a, i) => { a.al = artAlb[i].sort((x, y) => alb[y].m - alb[x].m); });
+
+  /* ---- Bild-Plan (wie p08) ---- */
+  const NB_TIER = 450, NC_TIER = 60, topArt = Array.from({ length: Math.min(NB_TIER, n) }, (_, i) => i), topAlb = [], seenB = new Set();
+  for (const t of trk) { const b = t.al; if (b >= 0 && !seenB.has(b)) { seenB.add(b); topAlb.push(b); } if (topAlb.length >= NB_TIER) break; }
+  const hi = new Map(), hc = new Map(); let bi = 0, ci = 0;
+  topArt.forEach(i => { hi.set('a' + i, bi++); if (i < NC_TIER) hc.set('a' + i, ci++); });
+  topAlb.forEach((b, r) => { hi.set('b' + b, bi++); if (r < NC_TIER) hc.set('b' + b, ci++); });
+  art.forEach((a, i) => { if (hi.has('a' + i)) a.h = hi.get('a' + i); if (hc.has('a' + i)) a.hc = hc.get('a' + i); });
+  alb.forEach((b, k) => { if (hi.has('b' + k)) b.h = hi.get('b' + k); if (hc.has('b' + k)) b.hc = hc.get('b' + k); });
+  const plan = { B: topArt.map(i => ['a', i]).concat(topAlb.map(b => ['b', b])), C: topArt.filter(i => i < NC_TIER).map(i => ['a', i]).concat(topAlb.slice(0, NC_TIER).map(b => ['b', b])) };
+  const rowsA = Math.ceil((n + nB) / 100);
+  const atlas = { A: { size: [4000, Math.max(1, rowsA) * 40], tile: 40, cols: 100 }, B: { size: [24 * 96, Math.max(1, Math.ceil(bi / 24)) * 96], tile: 96, cols: 24 }, C: { size: [12 * 192, Math.max(1, Math.ceil(ci / 12)) * 192], tile: 192, cols: 12 } };
+
+  /* ---- Kontinente / Szenen: Geometrie und Kennzahlen ---- */
+  const regMem = regs.map(() => []), scMem = scs.map(() => []); art.forEach((a, i) => { regMem[a.r].push(i); scMem[a.s].push(i); });
+  const byMin = mem => mem.slice().sort((p, q) => art[q].m - art[p].m);
+  const geo = (o, mem) => { let w = 0, x = 0, y = 0, f2 = 0; mem.forEach(i => { const q = art[i].F * art[i].F; w += q; x += art[i].x * q; y += art[i].y * q; f2 += q; }); o.cx = r1(w ? x / w : 0); o.cy = r1(w ? y / w : 0); o.rad = r1(Math.sqrt(f2 / .62)); o.n = mem.length; const top = byMin(mem); o.sub = top.slice(0, 3).map(i => art[i].n).join(' · '); return top; };
+  regs.forEach((r, c) => { const top = geo(r, regMem[c]); r.top = top.slice(0, 8); r.sc = scs.filter(s => s.reg === c).map(s => s.id); r.anchor = r.anchor || ('w:' + r.key); });
+  scs.forEach((s, c) => geo(s, scMem[c]));
+  const regMin = new Array(regs.length).fill(0), scMin = new Array(scs.length).fill(0); let totMin = 0;
+  trk.forEach(t => { const a = art[t.p]; regMin[a.r] += t.m; scMin[a.s] += t.m; totMin += t.m; });
+  regs.forEach((r, c) => { r.m = r1(regMin[c]); r.share = Math.round(regMin[c] / (totMin || 1) * 1e4) / 1e4; const tt = []; trk.forEach((t, k) => { if (tt.length < 8 && art[t.p].r === c) tt.push(k); }); r.tt = tt; });
+  scs.forEach((s, c) => { s.m = r1(scMin[c]); });
+  const es = new Set(); art.forEach((a, i) => a.nb.slice(0, 2).forEach(([j, w]) => { if (w >= .12) es.add(Math.min(i, j) + ',' + Math.max(i, j)); }));
+  const edges = Array.from(es).map(s => s.split(',').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; art.forEach(a => { x0 = Math.min(x0, a.x); x1 = Math.max(x1, a.x); y0 = Math.min(y0, a.y); y1 = Math.max(y1, a.y); });
+
+  /* ---- Kennzahlen (HUD): Summe und je Person ---- */
+  const sumArr = (len, parts) => { const o = new Array(len).fill(0); parts.forEach(([arr, ofs]) => { (arr || []).forEach((v, i) => { if (i + ofs < len) o[i + ofs] += v; }); }); return o; };
+  const sum24 = k => sumArr(24, members.map(m => [m.D.hud[k], 0])), sum7 = k => sumArr(7, members.map(m => [m.D.hud[k], 0]));
+  const dayMin = sumArr(nd, members.map((m, u) => [m.D.hud.day_min, off[u]])).map(r1), dayN = sumArr(nd, members.map((m, u) => [m.D.hud.day_n, off[u]]));
+  let bestD = 0; dayMin.forEach((v, d) => { if (v > dayMin[bestD]) bestD = d; });
+  const hud0 = members[0].D.hud, lg = members.map(m => m.D.hud.longest || { minutes: 0, n: 0, date: '' }).sort((a, b) => b.minutes - a.minutes)[0];
+  const gm = new Map(); members.forEach(m => (m.D.hud.genres || []).forEach(g => { const e = gm.get(g.n) || gm.set(g.n, { n: g.n, m: 0, st: 0 }).get(g.n); e.m += g.m; e.st += g.st || 0; }));
+  const names = members.map(m => m.name);
+  const H = {
+    user: opt.groupName || names.join(' × '), name: opt.groupName || names.join(' × '), bio: '', streams: members.reduce((s, m) => s + m.D.hud.streams, 0), minutes: Math.round(members.reduce((s, m) => s + m.D.hud.minutes, 0)), tracks: nT, artists: n, albums: nB,
+    first: Math.min.apply(null, members.map(m => m.D.hud.first)), last: Math.max.apply(null, members.map(m => m.D.hud.last)), lastTs: Math.max.apply(null, members.map(m => m.D.hud.lastTs || 0)), tz: hud0.tz, src: 'statsfm',
+    months: [], month_min: [], month_n: [], day0, nd, day_min: dayMin, day_n: dayN, hour: sum24('hour').map(Math.round), weekday: sum7('weekday').map(Math.round),
+    best_day: [new Date((day0 + bestD) * 86400000).toISOString().slice(0, 10), Math.round(dayMin[bestD] || 0)], longest: lg,
+    genres: Array.from(gm.values()).sort((a, b) => b.m - a.m).slice(0, 14).map(g => ({ n: g.n, m: Math.round(g.m), st: g.st })), generated: new Date().toISOString().slice(0, 10)
+  };
+  const userHud = (m, u) => { const h = m.D.hud; return { streams: h.streams, minutes: Math.round(h.minutes), hour: (h.hour || new Array(24).fill(0)).slice(), weekday: (h.weekday || new Array(7).fill(0)).slice(), day_min: sumArr(nd, [[h.day_min, off[u]]]).map(r1), day_n: sumArr(nd, [[h.day_n, off[u]]]) }; };
+  const UH = members.map(userHud);
+  ['streams', 'minutes', 'hour', 'weekday', 'day_min', 'day_n'].forEach(k => { H[k + 'B'] = H[k]; KEYS.forEach((key, u) => { H[k + key] = UH[u][k]; }); });
+
+  /* ---- Vergleichskennzahlen ---- */
+  const bc = (u, v) => { let dot = 0, na = 0, nb = 0; art.forEach(a => { const p = a['m' + KEYS[u]], q = a['m' + KEYS[v]]; dot += Math.sqrt(p * q); na += p; nb += q; }); return na && nb ? dot / Math.sqrt(na * nb) : 0; };
+  const tg = u => { const mp = new Map(); art.forEach(a => { const w = a['m' + KEYS[u]]; if (w > 0 && a.g.length) a.g.forEach(g => mp.set(g, (mp.get(g) || 0) + w / a.g.length)); }); return mp; };
+  const TG = KEYS.map((_, u) => tg(u)), cosT = (u, v) => { let d = 0, n1 = 0, n2 = 0; TG[u].forEach((x, g) => { n1 += x * x; d += x * (TG[v].get(g) || 0); }); TG[v].forEach(x => { n2 += x * x; }); return n1 && n2 ? d / Math.sqrt(n1 * n2) : 0; };
+  const pairs = KEYS.map((_, u) => KEYS.map((__, v) => u === v ? 100 : Math.round(100 * (.5 * Math.sqrt(bc(u, v)) + .5 * cosT(u, v)))));
+  let pairSum = 0, pairN = 0; for (let u = 0; u < N; u++) for (let v = u + 1; v < N; v++) { pairSum += pairs[u][v]; pairN++; }
+  let shared = 0, sharedAll = 0, minShared = 0, tot = 0;
+  art.forEach(a => { const h = KEYS.filter(k => a['m' + k] > 0).length; tot += a.m; if (h >= 2) { shared++; minShared += a.m; } if (h === N) sharedAll++; });
+  const compare = { group: true, keys: KEYS, names, images: members.map(m => m.image || (m.D.profile && m.D.profile.image) || null), score: pairN ? Math.round(pairSum / pairN) : 0, pairs, shared, sharedAll, sharedShare: Math.round(100 * minShared / (tot || 1)),
+    regions: regs.map(r => ({ id: r.id, m: KEYS.map(k => Math.round(regMem[r.id].reduce((s, i) => s + art[i]['m' + k], 0))) })) };
+  return { genreMode: 'world', hud: H, regions: regs, scenes: scs, artists: art, tracks: trk, albums: alb, edges, tags, atlas, plan, bounds: [x0, y0, x1, y1], missingAlbums: [], profile: { id: 'group', image: null, name: H.user }, compare };
+};
+
 /* ---------- p09: Gesamtablauf ---------- */
 KKP.run = function (raw, opt) {
   opt = opt || {}; const P = opt.onProgress || (() => { });

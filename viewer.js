@@ -200,7 +200,7 @@ function setLocaleArrays() {
   const wd = LANG === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   MN.splice(0, 12, ...mn); WDN.splice(0, 7, ...wd);
 }
-function relines() { regs.forEach(r => { r.lines = wrapName(r.name.toUpperCase(), 17); }); scs.forEach(s => { s.lines = wrapName(s.name, 20); }); }
+function relines() { regs.forEach(r => { r.lines = wrapName(r.name, 19); }); scs.forEach(s => { s.lines = wrapName(s.name, 20); }); }
 function setLanguage(l) {
   if (l === LANG || (l !== 'de' && l !== 'en')) return;
   LANG = l; try { localStorage.setItem('kk-lang', l); } catch (e) { }
@@ -246,6 +246,7 @@ buildMonths();
 const $ = id => document.getElementById(id);
 let NF, NF1, NF2;
 const MN = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+const REGFONT = '"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif';        // Kontinentnamen: kursive Serifenschrift wie auf einer Seekarte
 const FONTS = {
   sans: '"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif',
   serif: 'Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Times New Roman",serif',
@@ -289,7 +290,7 @@ const S = {
   sizeCurve: 'sqrt',      // soft | sqrt | strong
   artScale: 1.1, songScale: 1.55, spread: .95, moonScale: 1,
   colorMode: 'region',    // region | heat | new
-  cmpMode: 'excl', cmpMe: '#5698ff', cmpFr: '#ff9650',      // Freundes-Vergleich: excl = leuchtend nur einer / blass beide, ramp = Verlauf; Farben von "ich" und Freund
+  cmpMode: 'excl', cmpMe: '#5698ff', cmpFr: '#ff9650', cmpG0: '#5698ff', cmpG1: '#ff9650', cmpG2: '#5fd08b', cmpG3: '#e86bb0', cmpG4: '#b58cff', cmpG5: '#f3d34f',      // Freundes-Vergleich: excl = leuchtend nur einer / blass beide, ramp = Verlauf; Farben von "ich" und Freund
   linkAmt: 1.1, rings: true, followCam: true, animSpeed: .6,
   perf: 'balanced',
   rowDir: 'h', gridCols: 0, gridRows: 0,     // Reihen-Ansicht: Richtung (h Reihen / v Spalten), Spalten, Zeilen (0 = automatisch)
@@ -858,7 +859,7 @@ function wrapName(name, maxLen) {
   words.forEach(w => { if ((cur + ' ' + w).trim().length > maxLen && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); });
   if (cur) lines.push(cur); return lines;
 }
-regs.forEach(r => { r.lines = wrapName(r.name.toUpperCase(), 17); });
+regs.forEach(r => { r.lines = wrapName(r.name, 19); });
 scs.forEach(s => { s.lines = wrapName(s.name, 20); });
 function drawTerritoryNames(z, ox, oy) {
   ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
@@ -873,14 +874,14 @@ function drawTerritoryNames(z, ox, oy) {
       const sx = r.cx * z + ox, sy = r.cy * z + oy; if (sx < -600 || sx > W + 600 || sy < -400 || sy > H + 400) continue;
       const dim = focus.on && focus.regs !== r.id && !(focus.arts.size && [...focus.arts].some(i => art[i].r === r.id)) ? .3 : 1;
       const fs0 = clamp(px * .105 * S.regionSize, 10, 34 * S.regionSize) * S.fontScale, cap = px * 1.5;
-      const w0 = Math.max.apply(null, r.lines.map(l => l.length)) * fs0 * .64;
+      const w0 = Math.max.apply(null, r.lines.map(l => l.length)) * fs0 * .52;
       const cands = r.short ? (w0 > cap * 1.4 ? [[r.short]] : [r.lines, [r.short]]) : [r.lines];       // zu eng oder Kollision -> Kurzname
       let P = null;
       for (let c = 0; c < cands.length && !P; c++) {
-        const lines = cands[c]; let fs = fs0, widest = Math.max.apply(null, lines.map(l => l.length)) * fs * .64;
+        const lines = cands[c]; let fs = fs0, widest = Math.max.apply(null, lines.map(l => l.length)) * fs * .52;
         if (widest > cap) fs = Math.max(9.5, fs * cap / widest);
-        ctx.font = '700 ' + fs + 'px ' + FONT; if (ls) ctx.letterSpacing = (fs * .12) + 'px';
-        const lh = fs * 1.08, h0 = -(lines.length - 1) / 2 * lh;
+        ctx.font = 'italic 400 ' + fs * 1.36 + 'px ' + REGFONT; if (ls) ctx.letterSpacing = '0px';
+        const lh = fs * 1.2, h0 = -(lines.length - 1) / 2 * lh;
         let bw = 0; lines.forEach(l => { bw = Math.max(bw, ctx.measureText(l).width); });
         const showSub = fs >= 14 && lines === r.lines, sfs = clamp(fs * .4, 9.5, 14);
         const hh = lh * lines.length + (showSub ? sfs * 1.5 : 0);
@@ -889,7 +890,7 @@ function drawTerritoryNames(z, ox, oy) {
       }
       if (!P) continue;
       const { lines, fs, lh, h0, bw, showSub, sfs, hh } = P; placed.push(P.rc);
-      ctx.font = '700 ' + fs + 'px ' + FONT; if (ls) ctx.letterSpacing = (fs * .12) + 'px';
+      ctx.font = 'italic 400 ' + fs * 1.36 + 'px ' + REGFONT; if (ls) ctx.letterSpacing = '0px';
       ctx.globalAlpha = al * .95 * dim;
       ctx.lineWidth = Math.max(3, fs * .16); ctx.strokeStyle = TH.haloS;
       lines.forEach((ln, j) => ctx.strokeText(ln, sx, sy + h0 + j * lh));
@@ -1859,8 +1860,8 @@ function tlResize() { const r = tlc.getBoundingClientRect(); const d = Math.min(
 const COARSE = window.matchMedia && matchMedia('(pointer:coarse)').matches;
 function tlColors() {
   return TH.ui === 'light'
-    ? { off0: 'rgba(70,80,110,.42)', off1: 'rgba(70,80,110,.18)', on0: '#b08a3c', on1: '#8f6c24', txt: '#5a6280', tick: 'rgba(0,0,0,.25)', hov: 'rgba(0,0,0,.08)', shade: 'rgba(255,255,255,.62)', edge: 'rgba(143,108,36,.95)', grip: '#1d2236', gripT: '#fff', tipbg: 'rgba(255,252,246,.96)', tiptx: '#1a2030' }
-    : { off0: 'rgba(140,150,180,.45)', off1: 'rgba(110,120,150,.25)', on0: '#f0d092', on1: '#d9b36a', txt: '#a3abc0', tick: 'rgba(255,255,255,.25)', hov: 'rgba(255,255,255,.12)', shade: 'rgba(0,0,0,.38)', edge: 'rgba(232,195,122,.95)', grip: '#fff', gripT: '#101424', tipbg: 'rgba(8,10,18,.92)', tiptx: '#eaedf6' };
+    ? { off0: 'rgba(70,80,110,.42)', off1: 'rgba(70,80,110,.18)', on0: '#6b6a62', on1: '#6b6a62', txt: '#5a6280', tick: 'rgba(0,0,0,.25)', hov: 'rgba(0,0,0,.08)', shade: 'rgba(255,255,255,.62)', edge: 'rgba(107,106,98,.95)', grip: '#1d2236', gripT: '#fff', tipbg: 'rgba(255,252,246,.96)', tiptx: '#1a2030' }
+    : { off0: 'rgba(140,150,180,.45)', off1: 'rgba(110,120,150,.25)', on0: '#f3e9d2', on1: '#f3e9d2', txt: '#a3abc0', tick: 'rgba(255,255,255,.25)', hov: 'rgba(255,255,255,.12)', shade: 'rgba(0,0,0,.38)', edge: 'rgba(243,233,210,.95)', grip: '#fff', gripT: '#101424', tipbg: 'rgba(8,10,18,.92)', tiptx: '#eaedf6' };
 }
 const ppd = () => tlW / (tv.b - tv.a + 1);
 function computeBuckets() {
@@ -2929,7 +2930,19 @@ const WHOC_MID = [226, 223, 238];            // beide ähnlich viel
 const mixRGB = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 /* Farbe eines Artists beim Vergleich. excl: nur einer hat ihn gehoert = leuchtende Farbe der Person; beide haben ihn gehoert = blasser Ton, zur Person hin getoent, die mehr gehoert hat.
    ramp: der alte Verlauf von Freund ueber "gleich" zu ich. Schwelle fuer "nur einer": der andere hoert weniger als 3 % davon. */
+const GKEYS = () => CMP.keys;
+const gColor = u => hex2rgb(S['cmpG' + u]);
+function whoRGBGroup(a) {
+  const K = CMP.keys, ms = K.map(k => a['m' + k] || 0), tot = ms.reduce((p, q) => p + q, 0) || 1e-6, mx = Math.max.apply(null, ms), top = ms.indexOf(mx);
+  const others = tot - mx;
+  if (S.cmpMode !== 'ramp' && mx > 0 && others <= mx * .03) return gColor(top);
+  let r = 0, g = 0, b = 0; ms.forEach((m, u) => { const c = gColor(u), w = m / tot; r += c[0] * w; g += c[1] * w; b += c[2] * w; });
+  if (S.cmpMode === 'ramp') return [r, g, b];
+  const dom = mx / tot;                                   // 1/N = gleichmaessig, 1 = ein Einzelner
+  return mixRGB(WHOC_MID, [r, g, b], .3 + .5 * Math.max(0, (dom - 1 / K.length) / (1 - 1 / K.length)));
+}
 function whoRGB(a) {
+  if (CMP.group) return whoRGBGroup(a);
   const me = hex2rgb(S.cmpMe), fr = hex2rgb(S.cmpFr), share = (a.mM + 1e-6) / (a.mM + a.mF + 2e-6);
   if (S.cmpMode === 'ramp') return ramp([fr, WHOC_MID, me], share);
   const onlyM = a.mM > 0 && a.mF <= a.mM * .03, onlyF = a.mF > 0 && a.mM <= a.mF * .03;
@@ -2938,12 +2951,13 @@ function whoRGB(a) {
 }
 function cmpColorRows() {
   const row = (key, label) => '<div class="set-row"><div class="lb">' + label + '</div><div class="ctrl"><input type="color" value="' + S[key] + '" data-cmpc="' + key + '" aria-label="' + esc(label) + '"></div></div>';
+  if (CMP.group) return CMP.names.map((n, u) => row('cmpG' + u, n)).join('');
   return row('cmpMe', CMP.names[0]) + row('cmpFr', CMP.names[1]);
 }
-const cmpDefault = () => { S.cmpMe = DEF.S.cmpMe; S.cmpFr = DEF.S.cmpFr; };
+const cmpDefault = () => { S.cmpMe = DEF.S.cmpMe; S.cmpFr = DEF.S.cmpFr; for (let u = 0; u < 6; u++) S['cmpG' + u] = DEF.S['cmpG' + u]; };
 document.addEventListener('input', e => { const c = e.target.closest && e.target.closest('[data-cmpc]'); if (c && CMP) { S[c.dataset.cmpc] = c.value; recolor(); requestDraw(); } });
 document.addEventListener('change', e => { const c = e.target.closest && e.target.closest('[data-cmpc]'); if (c && CMP) { setSetting(c.dataset.cmpc, c.value, { force: true }); if (drawerTab === 'cmp') renderDrawer(); } });
-function cmpName(w) { return w === 'M' ? CMP.names[0] : w === 'F' ? CMP.names[1] : T('Beide'); }
+function cmpName(w) { if (CMP.group) { const u = CMP.keys.indexOf(w); return u >= 0 ? CMP.names[u] : T('Alle'); } return w === 'M' ? CMP.names[0] : w === 'F' ? CMP.names[1] : T('Beide'); }
 function recalcMonths() { MON.forEach(mo => { mo.min = 0; mo.n = 0; for (let d = mo.s; d <= mo.e; d++) { mo.min += HUD.day_min[d]; mo.n += HUD.day_n[d]; } }); }
 function setWho(w) {
   if (!CMP) return; S.who = w;
@@ -2957,15 +2971,42 @@ function cmpInit() {
   if (!CMP) return;
   HUD.user = CMP.names.join(' × ');
   $('tab-cmp').classList.remove('hidden'); $('vb-who').classList.remove('hidden');
-  $('who-m').textContent = CMP.names[0]; $('who-f').textContent = CMP.names[1];
+  if (CMP.group) $('vb-who').querySelector('.seg').innerHTML = '<button data-v="B">' + T('Alle') + '</button>' + CMP.keys.map((k, u) => '<button data-v="' + k + '">' + esc(CMP.names[u]) + '</button>').join('');
+  else { $('who-m').textContent = CMP.names[0]; $('who-f').textContent = CMP.names[1]; }
   if (S.colorMode !== 'who') { S.colorMode = 'who'; }
 }
 const pct = (a, b) => b > 0 ? Math.round(a / b * 100) : 0;
 function cmpRow(a, extra) {
   return '<div class="row img" data-go="a' + a.i + '" data-hl="a' + a.i + '" style="--c:' + a.c + '"><div>' + thumbA(a, 36) + '</div><div class="rt"><div class="nm">' + esc(a.n) + '</div><div class="sb">' + extra + '</div></div><div class="mn"><small>' + esc(a.reg.short || '') + '</small></div></div>';
 }
+function cmpHTMLGroup() {
+  const K = CMP.keys, N = K.length, hx = u => rgb2hex(gColor(u));
+  const avatar = (u, i) => u ? '<img src="' + esc(u) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + esc((i || '?')[0].toUpperCase()) + '</span>';
+  let h = '<div class="cmp-group">' + CMP.names.map((n, u) => '<div class="cmp-p" style="--pc:' + hx(u) + '">' + avatar(CMP.images[u], n).replace('<img ', '<img style="box-shadow:0 0 0 3px ' + hx(u) + '" ').replace('<span>', '<span style="box-shadow:0 0 0 3px ' + hx(u) + '">') + '<b>' + esc(n) + '</b></div>').join('') + '</div>';
+  h += '<div class="cmp-score" style="text-align:center;margin:14px 0 4px"><div class="big">' + CMP.score + ' %</div><span>Ø Musik-Übereinstimmung</span></div>';
+  h += '<div class="kpis">' + kpi('Gleiche Artists', fmt(CMP.shared), 'von mindestens zwei gehört') + kpi('Von allen gehört', fmt(CMP.sharedAll), 'Artists in allen Karten') + kpi('Geteilte Hörzeit', CMP.sharedShare + ' %', 'in gemeinsamen Artists') + '</div>';
+  h += '<div class="btns" style="margin-top:12px"><button class="btn' + (S.who === 'B' ? ' pri' : '') + '" data-who="B">' + T('Alle') + '</button>' + K.map((k, u) => '<button class="btn' + (S.who === k ? ' pri' : '') + '" data-who="' + k + '">' + esc(CMP.names[u]) + '</button>').join('') + '</div>';
+  if (N > 2) h += '<div class="sect"><h3>Übereinstimmung <em>je Paar</em></h3>' + (function () { const o = []; for (let u = 0; u < N; u++) for (let v = u + 1; v < N; v++) o.push([CMP.pairs[u][v], u, v]); o.sort((p, q) => q[0] - p[0]); return o.map(([p, u, v]) => '<div class="cmp-pair"><span><i style="background:' + hx(u) + '"></i>' + esc(CMP.names[u]) + ' <em>×</em> <i style="background:' + hx(v) + '"></i>' + esc(CMP.names[v]) + '</span><b>' + p + ' %</b></div>').join(''); })() + '</div>';
+  const tots = K.map(k => HUD['minutes' + k] || 1);
+  const regRows = CMP.regions.map(r => ({ r: regs[r.id], v: r.m.map((m, u) => m / tots[u]) })).sort((a, b) => b.v.reduce((p, q) => p + q, 0) - a.v.reduce((p, q) => p + q, 0)).slice(0, 12);
+  const mx = Math.max.apply(null, regRows.map(x => Math.max.apply(null, x.v))) || 1;
+  h += '<div class="sect"><h3>Kontinente <em>Anteil an der jeweiligen Hörzeit</em></h3>' + regRows.map(x => '<div class="cmp-reg" data-go="r' + x.r.id + '"><div class="nm"><i style="background:' + x.r.color + '"></i>' + esc(x.r.name) + '</div><div class="bars">' + x.v.map((v, u) => '<div class="b" style="background:' + hx(u) + ';width:' + Math.max(1, v / mx * 84) + '%"><span>' + Math.round(v * 100) + ' %</span></div>').join('') + '</div></div>').join('') + '</div>';
+  const list = (title, arr, fn) => arr.length ? '<div class="sect"><h3>' + title + '</h3>' + arr.map(fn).join('') + '</div>' : '';
+  const dots = a => K.map((k, u) => a['m' + k] > 0 ? '<span style="color:' + hx(u) + '">' + fmtMin(a['m' + k]) + '</span>' : '').filter(Boolean).join(' · ');
+  const all = art.filter(a => K.every(k => a['m' + k] > 0)).sort((a, b) => Math.min.apply(null, K.map(k => b['m' + k])) - Math.min.apply(null, K.map(k => a['m' + k]))).slice(0, 8);
+  h += list('Von allen gehört', all, a => cmpRow(a, dots(a)));
+  if (N > 2) { const some = art.filter(a => { const c = K.filter(k => a['m' + k] > 0).length; return c >= 2 && c < N; }).sort((a, b) => b.m - a.m).slice(0, 8); h += list('Von mehreren gehört', some, a => cmpRow(a, dots(a))); }
+  K.forEach((k, u) => { const only = art.filter(a => a['m' + k] > 0 && K.every((q, v) => v === u || a['m' + q] <= a['m' + k] * .03)).sort((a, b) => b['m' + k] - a['m' + k]).slice(0, 6); h += list('Nur ' + esc(CMP.names[u]), only, a => cmpRow(a, dots(a))); });
+  const sw = (c, t) => '<span class="cmp-sw"><i style="background:' + c + '"></i><span>' + t + '</span></span>';
+  h += '<div class="sect"><h3>Farben <em>auf der Karte (Färbung „Wer hört mehr“)</em></h3><div class="cmp-leg">' + CMP.names.map((n, u) => sw(hx(u), esc(n))).join('') + sw(rgb2hex(WHOC_MID), 'Mehrere ähnlich viel') + '</div><div class="cmp-colors">'
+    + CMP.names.map((n, u) => '<label><input type="color" value="' + S['cmpG' + u] + '" data-cmpc="cmpG' + u + '" aria-label="' + esc(n) + '"><span>' + esc(n) + '</span></label>').join('')
+    + '<button class="btn" data-cmpmode="' + (S.cmpMode === 'excl' ? 'ramp' : 'excl') + '">' + (S.cmpMode === 'excl' ? 'Verlauf statt Gruppen' : 'Nur einer / mehrere') + '</button></div>'
+    + '<div class="rec" style="margin-top:8px;color:var(--dim)">Leuchtend = nur eine Person hat den Artist gehört. Gemischt und blass = mehrere, die Farbe mischt sich nach Hörzeit.</div></div>';
+  return h;
+}
 function cmpHTML() {
   if (!CMP) return '';
+  if (CMP.group) return cmpHTMLGroup();
   const [n1, n2] = CMP.names, avatar = (u, i, c) => u ? '<img src="' + esc(u) + '" alt="" referrerpolicy="no-referrer">' : '<span>' + esc((i || '?')[0].toUpperCase()) + '</span>';
   let h = '<div class="cmp-top"><div class="cmp-p me">' + avatar(CMP.images[0], n1) + '<b>' + esc(n1) + '</b></div><div class="cmp-score"><div class="big">' + CMP.score + ' %</div><span>Musik-Übereinstimmung</span></div><div class="cmp-p fr">' + avatar(CMP.images[1], n2) + '<b>' + esc(n2) + '</b></div></div>';
   h += '<div class="kpis">' + kpi('Gleiche Artists', fmt(CMP.shared), 'von euch beiden gehört') + kpi('Geteilte Hörzeit', CMP.sharedShare + ' %', 'in gemeinsamen Artists') + kpi('Genre-Nähe', CMP.cosGenres + ' %', 'Artist-Nähe ' + CMP.cosArtists + ' %') + '</div>';
@@ -4055,7 +4096,7 @@ function applyFont() {
 const REACT = {
   theme: 'theme', font: 'font', fontScale: 'draw', labelDensity: 'draw', regionLabels: 'draw', regionSize: 'draw', sceneLabels: 'draw', stars: 'draw', glowAmt: 'glow',
   view: 'view', objs: 'view', rowDir: 'view', gridCols: 'view', gridRows: 'view', metric: 'metric', timeMode: 'time', sizeCurve: 'layout', artScale: 'layout', songScale: 'layout', spread: 'layout', moonScale: 'draw',
-  colorMode: 'recolor', linkAmt: 'draw', rings: 'draw', followCam: 'none', animSpeed: 'none', topN: 'layout', minMin: 'layout', minStr: 'layout', perf: 'perf', who: 'who', cmpMode: 'recolor', cmpMe: 'recolor', cmpFr: 'recolor'
+  colorMode: 'recolor', linkAmt: 'draw', rings: 'draw', followCam: 'none', animSpeed: 'none', topN: 'layout', minMin: 'layout', minStr: 'layout', perf: 'perf', who: 'who', cmpMode: 'recolor', cmpMe: 'recolor', cmpFr: 'recolor', cmpG0: 'recolor', cmpG1: 'recolor', cmpG2: 'recolor', cmpG3: 'recolor', cmpG4: 'recolor', cmpG5: 'recolor'
 };
 function setSetting(key, val, opts) {
   opts = opts || {};
@@ -4144,8 +4185,8 @@ function settingsHTML() {
     + '<div class="set-row"><div class="lb">Schriftart</div><div class="ctrl"><select data-sel="font" aria-label="Schriftart">' + [['sans', 'Standard'], ['serif', 'Serif'], ['mono', 'Monospace'], ['round', 'Rund']].map(o => '<option value="' + o[0] + '"' + (S.font === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div></div>'
     + rowRange('fontScale', 'Schriftgröße', .8, 1.5, .05);
   h += '<div class="sect"><h3>Farben und Linien</h3></div>'
-    + rowSeg('colorMode', 'Färbung', [['region', 'Kontinent'], ['heat', 'Hörzeit'], ['new', 'Entdeckung']].concat(CMP ? [['who', 'Wer hört mehr']] : []), 'Hörzeit: kalt nach warm. Entdeckung: von alt nach neu.')
-    + (CMP ? rowSeg('cmpMode', 'Vergleichsfarben', [['excl', 'Nur einer / beide'], ['ramp', 'Verlauf']], 'Nur einer / beide: leuchtend = nur eine Person hat es gehört, blass = beide.') + cmpColorRows() : '')
+    + rowSeg('colorMode', 'Färbung', [['region', 'Kontinent'], ['heat', 'Hörzeit'], ['new', 'Entdeckung']].concat(CMP ? [['who', CMP && CMP.group ? 'Wer hört mehr' : 'Wer hört mehr']] : []), 'Hörzeit: kalt nach warm. Entdeckung: von alt nach neu.')
+    + (CMP ? rowSeg('cmpMode', 'Vergleichsfarben', [['excl', 'Nur einer / beide'], ['ramp', 'Verlauf']], CMP.group ? 'Nur einer / mehrere: leuchtend = nur eine Person hat es gehört, blass = mehrere.' : 'Nur einer / beide: leuchtend = nur eine Person hat es gehört, blass = beide.') + cmpColorRows() : '')
     + rowSwitch('data-show', 'songs', show.songs, 'Songs als Monde') + rowSwitch('data-sw', 'rings', S.rings, 'Orbit-Ringe')
     + rowSwitch('data-show', 'links', show.links, 'Verbindungslinien') + rowRange('linkAmt', 'Stärke der Linien', 0, 2, .1)
     + rowRange('glowAmt', 'Leuchten und Nebel', 0, 2, .1);
@@ -4588,6 +4629,7 @@ new ResizeObserver(() => { mmResize(); }).observe($('minimap'));
   requestDraw();
   setTimeout(() => $('loading').classList.add('done'), 250);
   setTimeout(() => { $('loading').style.display = 'none'; }, 1100);
+  try { document.fonts.load('italic 400 20px Newsreader').then(() => { try { draw(); } catch (e) { } }); } catch (e) { }       // Kontinentnamen: Schrift nachladen, dann neu zeichnen
   try { if (!localStorage.getItem('klangkarte-help')) { $('help').classList.add('show'); localStorage.setItem('klangkarte-help', '1'); } } catch (e) { }
 })();
 window.__km = { prof: profileDraw, tick: n => { let c = 0; for (let i = 0; i < n; i++) { stepAnim(16, performance.now() + i * 16); c++; if (!animOn && !solver) break; } return c; }, get solving() { return !!solver; }, S, UI, show, setSetting, applyLayout, get PATH() { return PATH; }, bench: n => { const t = performance.now(); for (let i = 0; i < (n || 20); i++) draw(); return (performance.now() - t) / (n || 20); }, cam, art, trk, alb, regs, scs, selectItem, setRange, fitAll, goto_, focusOn, tourStart, get sel() { return sel; }, frameStats, RC, rcPreset, fixDev: { FX, FXS, isHidA, isHidT, fxMoveTo, fxUndo }, hideDev: { HID, hideSet, hideClear, hideNote }, vid: { stopFly: () => { fly = null; inertia = null; }, get LB() { return LB; }, hopInfo, tagName, LK, lkSet, lkRun, lkReset, clearSel, dijkstra, setClean, requestDraw, computeFocus, get LINKV() { return LINKV; }, get rA() { return rA; }, get rB() { return rB; }, get ND() { return ND; }, HUD, dayDate }, rcDev: { rcTidy, rcReturnArtist, rcSetGroup, rcDropBegin, rcDock, rcGatherStrays, rcSnapshot, rcHandTarget, rcSimFinish, rcSimStop, robustCenter, rcFlowStep, rcGridInit, rcSetMass, RPH, RSIM, rcSimInit, rcSimRun, rcSimStep, rcApply, rcGeo, rcPositions, rcResetPositions, rcContacts, rcCentroids, rcPushGS, rcPushOut, rcCarry, rcIter },mmDbg: () => ({ mmW, mmH, mmDirty, mmw: mm.width, base: mmBase && mmBase.width, frameN, uimm: UI.minimap, glowW: glow.width }), setWho, CMP, live: { LIVE, liveSet, setLive }, pdf: exportPDF, PDFX, lk: { LK, findRoutes, hopInfo, hopLines, graph, dijkstra, get LINKV() { return LINKV; }, set: lkSet, run: lkRun, rand: lkRand } };

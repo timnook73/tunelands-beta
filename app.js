@@ -6,14 +6,15 @@
     de: {
       'nav.privacy': 'Datenschutz', 'nav.how': 'So geht’s', 'nav.faq': 'Fragen',
       'brand': 'Tunelands', 'hero.kicker': 'Der Atlas deiner Musik', 'hero.title': 'Deine Musik als <em>Landkarte</em>.', 'hero.lead': 'Jeder Artist, den du gehört hast, wird ein Punkt. Ähnliche Musik liegt nebeneinander, Genres bilden Kontinente, und je länger du etwas gehört hast, desto größer wird es.', 'hero.fig': 'Abb. 1', 'hero.cap': 'Karte von timnook73 · 1.916 Artists', 'leg.title': 'Legende', 'leg.1': 'Größe', 'leg.1d': 'Je länger du einen Artist gehört hast, desto größer ist sein Kreis.', 'leg.2': 'Nähe', 'leg.2d': 'Artists, die Hörer oft zusammen hören, liegen nebeneinander.', 'leg.3': 'Farbe', 'leg.3d': 'Jede Farbe ist ein Kontinent, also ein Genre wie Indie, Deutschrap oder Elektronik.', 'src.ok': 'verfügbar', 'demo.fig': 'Abb. 2', 'demo.alt': 'Ausschnitt einer Tunelands-Karte: der Kontinent Deutsch-Indie mit großen und kleinen farbigen Kreisen für Artists, beschriftet mit ihren Namen.',
-      'in.prefix': 'stats.fm/user/', 'in.prefix2': 'Freund: stats.fm/user/', 'in.cmp': '+ Mit einem Freund vergleichen', 'in.cmp.ph': 'name-des-freundes', 'in.placeholder': 'dein-name', 'in.go': 'Karte erstellen', 'gm.label': 'Genre-Zuordnung', 'gm.world': 'Feste Genre-Welt', 'gm.world.d': 'Gleiche Musik, gleiche Karte. Feste Kontinente, Farben und Nachbarn.', 'gm.data': 'Aus deinen Daten', 'gm.data.d': 'Gruppen entstehen aus deinem Hörverhalten. Kann Fehler enthalten, du kannst jeden Artist verschieben.', 'in.hint': 'Dein stats.fm-Profil muss öffentlich sein. Alles wird in deinem Browser berechnet – es wird nichts auf einem Server gespeichert.',
+      'in.prefix': 'stats.fm/user/', 'in.prefix2': 'Freund: stats.fm/user/', 'in.cmp': '+ Mit einem Freund vergleichen', 'in.cmp.ph': 'name-des-freundes', 'in.placeholder': 'dein-name', 'in.go': 'Karte erstellen', 'gm.label': 'Genre-Zuordnung', 'gm.world': 'Feste Genre-Welt', 'gm.world.d': 'Gleiche Musik, gleiche Karte. Feste Kontinente, Farben und Nachbarn.', 'gm.data': 'Aus deinen Daten', 'gm.data.d': 'Gruppen entstehen aus deinem Hörverhalten. Kann Fehler enthalten, du kannst jeden Artist verschieben.', 'in.hint': 'Dein stats.fm-Profil muss öffentlich sein. Alles wird in deinem Browser berechnet – ohne Konto wird nichts auf einem Server gespeichert.',
       'src.title': 'Woher kommen deine Daten?', 'src.statsfm': 'stats.fm', 'src.statsfm.d': 'Am schnellsten: Nutzername eingeben, fertig. Funktioniert mit Spotify und Apple Music.', 'src.spotify': 'Spotify-Datenexport', 'src.spotify.d': 'Du hast keinen stats.fm-Account? Lade deinen Export von Spotify hoch.', 'src.lastfm': 'Last.fm', 'src.lastfm.d': 'Kommt bald.', 'src.soon': 'bald',
       'how.title': 'In drei Schritten', 'how.1': 'Nutzername eingeben', 'how.1d': 'Dein stats.fm-Name genügt – kein Login, keine Anmeldung.', 'how.2': 'Berechnen lassen', 'how.2d': 'Deine Streams werden geladen, ähnliche Artists gefunden und zu Genre-Kontinenten geordnet. Das dauert etwa eine Minute.', 'how.3': 'Erkunden & teilen', 'how.3d': 'Zoome hinein, filtere nach Tag, finde Verbindungen zwischen Artists und exportiere die Karte als PDF.',
-      'faq.title': 'Fragen', 'faq.q1': 'Was passiert mit meinen Daten?', 'faq.a1': 'Die Seite ruft öffentliche Daten deines stats.fm-Profils direkt in deinem Browser ab und berechnet die Karte lokal. Es gibt keinen Server, der deine Daten empfängt oder speichert.',
+      'faq.title': 'Fragen', 'faq.q1': 'Was passiert mit meinen Daten?', 'faq.a1': 'Die Seite ruft öffentliche Daten deines stats.fm-Profils direkt in deinem Browser ab und berechnet die Karte lokal. Ohne Konto gibt es keinen Server, der deine Daten empfängt oder speichert. Ein Konto ist freiwillig; dann speichert Tunelands nur, was du ausdrücklich speicherst (Details in der Datenschutzerklärung).',
       'faq.q2': 'Mein Profil wird nicht gefunden.', 'faq.a2': 'Prüfe die Schreibweise deines Namens (stats.fm → Profil → Link). In den Datenschutz-Einstellungen von stats.fm müssen „Streams“ und „Top-Listen“ öffentlich sein.', 'faq.q3': 'Wie lange dauert es?', 'faq.a3': 'Je nach Größe deiner Historie 30 Sekunden bis wenige Minuten. Bei sehr großen Profilen zeigen wir die 2.600 meistgehörten Artists.', 'faq.q4': 'Kostet das etwas?', 'faq.a4': 'Die Karte ist kostenlos.',
       'foot.made': 'Gebaut mit Daten von stats.fm. Nicht mit Spotify oder stats.fm verbunden.', 'foot.imprint': 'Impressum', 'foot.privacy': 'Datenschutz', 'foot.feedback': 'Feedback', 'foot.donate': 'Projekt unterstützen',
       'p.title': 'Deine Musik wird kartiert …', 'p.profile': 'Profil laden', 'p.streams': 'Streams laden', 'p.compute': 'Karte berechnen', 'p.images': 'Cover laden', 'p.start': 'Karte öffnen',
       'p.streams.n': '{n} Streams', 'p.images.n': '{n} / {m} Cover', 'p.compute.sub.model': 'Hörverlauf auswerten', 'p.compute.sub.similarity': 'Ähnliche Artists finden', 'p.compute.sub.cluster': 'Kontinente bilden', 'p.compute.sub.layout': 'Karte anordnen', 'p.compute.sub.export': 'Fertigstellen',
+      'err.cloud404': 'Diese Karte ist nicht (mehr) freigegeben.', 'err.groupfew': 'Für eine Gruppenkarte brauchen mindestens zwei Mitglieder eine gespeicherte Karte.', 'err.groupmode': 'Die Karte von {n} ist in einem älteren Format. Bitte neu erstellen und speichern.',
       'err.friend': 'Das Profil deines Freundes konnte nicht geladen werden: ', 'p.cancel': 'Abbrechen', 'err.title': 'Das hat leider nicht geklappt', 'err.back': 'Zurück',
       'err.notfound': 'Diesen stats.fm-Nutzer gibt es nicht. Prüfe die Schreibweise.', 'err.private': 'Dieses Profil ist privat. Stelle in stats.fm unter Einstellungen → Datenschutz „Streams“ und „Top-Listen“ auf öffentlich und versuche es noch einmal.', 'err.network': 'Keine Verbindung zu stats.fm. Prüfe deine Internetverbindung und versuche es noch einmal.', 'err.empty': 'In diesem Profil wurden keine Streams gefunden.', 'err.generic': 'Unerwarteter Fehler: {m}',
       'p.read': 'Datei lesen', 'p.lookup': 'Artists und Cover nachschlagen', 'p.lookup.artists': 'Genres der Artists suchen', 'p.lookup.covers': 'Cover suchen',
@@ -27,14 +28,15 @@
     en: {
       'nav.privacy': 'Privacy', 'nav.how': 'How it works', 'nav.faq': 'FAQ',
       'brand': 'Tunelands', 'hero.kicker': 'The atlas of your music', 'hero.title': 'Your music as a <em>map</em>.', 'hero.lead': 'Every artist you listened to becomes a dot. Similar music sits side by side, genres form continents, and the longer you listened, the bigger it grows.', 'hero.fig': 'Fig. 1', 'hero.cap': 'Map of timnook73 · 1,916 artists', 'leg.title': 'Key', 'leg.1': 'Size', 'leg.1d': 'The longer you listened to an artist, the bigger its circle.', 'leg.2': 'Closeness', 'leg.2d': 'Artists that listeners often play together sit side by side.', 'leg.3': 'Color', 'leg.3d': 'Each color is a continent, which means a genre such as indie, German rap or electronic.', 'src.ok': 'available', 'demo.fig': 'Fig. 2', 'demo.alt': 'Detail of a Tunelands map: the German indie continent with large and small colored circles for artists, labeled with their names.',
-      'in.prefix': 'stats.fm/user/', 'in.prefix2': 'Friend: stats.fm/user/', 'in.cmp': '+ Compare with a friend', 'in.cmp.ph': 'friends-name', 'in.placeholder': 'your-name', 'in.go': 'Create my map', 'gm.label': 'Genre assignment', 'gm.world': 'Fixed genre world', 'gm.world.d': 'Same music, same map. Fixed continents, colors and neighbors.', 'gm.data': 'From your data', 'gm.data.d': 'Groups grow out of your listening. May contain mistakes, and you can move any artist.', 'in.hint': 'Your stats.fm profile must be public. Everything is computed in your browser – nothing is stored on a server.',
+      'in.prefix': 'stats.fm/user/', 'in.prefix2': 'Friend: stats.fm/user/', 'in.cmp': '+ Compare with a friend', 'in.cmp.ph': 'friends-name', 'in.placeholder': 'your-name', 'in.go': 'Create my map', 'gm.label': 'Genre assignment', 'gm.world': 'Fixed genre world', 'gm.world.d': 'Same music, same map. Fixed continents, colors and neighbors.', 'gm.data': 'From your data', 'gm.data.d': 'Groups grow out of your listening. May contain mistakes, and you can move any artist.', 'in.hint': 'Your stats.fm profile must be public. Everything is computed in your browser – without an account nothing is stored on a server.',
       'src.title': 'Where does your data come from?', 'src.statsfm': 'stats.fm', 'src.statsfm.d': 'Fastest: enter your username, done. Works with Spotify and Apple Music.', 'src.spotify': 'Spotify data export', 'src.spotify.d': 'No stats.fm account? Upload your export from Spotify.', 'src.lastfm': 'Last.fm', 'src.lastfm.d': 'Coming soon.', 'src.soon': 'soon',
       'how.title': 'Three steps', 'how.1': 'Enter your username', 'how.1d': 'Your stats.fm name is enough – no login, no sign-up.', 'how.2': 'Let it compute', 'how.2d': 'Your streams are loaded, similar artists found and arranged into genre continents. Takes about a minute.', 'how.3': 'Explore & share', 'how.3d': 'Zoom in, filter by day, find connections between artists and export the map as a PDF.',
-      'faq.title': 'FAQ', 'faq.q1': 'What happens to my data?', 'faq.a1': 'This page fetches the public data of your stats.fm profile directly in your browser and computes the map locally. There is no server that receives or stores your data.',
+      'faq.title': 'FAQ', 'faq.q1': 'What happens to my data?', 'faq.a1': 'This page fetches the public data of your stats.fm profile directly in your browser and computes the map locally. Without an account there is no server that receives or stores your data. An account is optional; then Tunelands only stores what you explicitly save (details in the privacy policy).',
       'faq.q2': 'My profile is not found.', 'faq.a2': 'Check the spelling of your name (stats.fm → profile → link). In stats.fm’s privacy settings “Streams” and “Top lists” must be public.', 'faq.q3': 'How long does it take?', 'faq.a3': 'Between 30 seconds and a few minutes depending on your history. For very large profiles we show the 2,600 most played artists.', 'faq.q4': 'Does it cost anything?', 'faq.a4': 'The map is free.',
       'foot.made': 'Built with data from stats.fm. Not affiliated with Spotify or stats.fm.', 'foot.imprint': 'Legal notice', 'foot.privacy': 'Privacy', 'foot.feedback': 'Feedback', 'foot.donate': 'Support the project',
       'p.title': 'Mapping your music …', 'p.profile': 'Loading profile', 'p.streams': 'Loading streams', 'p.compute': 'Computing the map', 'p.images': 'Loading covers', 'p.start': 'Opening the map',
       'p.streams.n': '{n} streams', 'p.images.n': '{n} / {m} covers', 'p.compute.sub.model': 'Analysing listening history', 'p.compute.sub.similarity': 'Finding similar artists', 'p.compute.sub.cluster': 'Forming continents', 'p.compute.sub.layout': 'Arranging the map', 'p.compute.sub.export': 'Finishing',
+      'err.cloud404': 'This map is no longer shared.', 'err.groupfew': 'A group map needs at least two members with a saved map.', 'err.groupmode': '{n}’s map is in an older format. Please regenerate and save it again.',
       'err.friend': 'Your friend’s profile could not be loaded: ', 'p.cancel': 'Cancel', 'err.title': 'That did not work', 'err.back': 'Back',
       'err.notfound': 'This stats.fm user does not exist. Check the spelling.', 'err.private': 'This profile is private. In stats.fm go to Settings → Privacy, make “Streams” and “Top lists” public and try again.', 'err.network': 'Could not reach stats.fm. Check your connection and try again.', 'err.empty': 'No streams were found in this profile.', 'err.generic': 'Unexpected error: {m}',
       'p.read': 'Reading file', 'p.lookup': 'Looking up artists and covers', 'p.lookup.artists': 'Searching artist genres', 'p.lookup.covers': 'Searching covers',
@@ -73,7 +75,8 @@
   const idb = () => new Promise((res, rej) => { const r = indexedDB.open(DBN, 1); r.onupgradeneeded = () => r.result.createObjectStore(STORE); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   const idbDo = (mode, fn) => idb().then(db => new Promise((res, rej) => { const tx = db.transaction(STORE, mode), st = tx.objectStore(STORE), rq = fn(st); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error); }));
   const cacheKey = u => 'u:' + u.toLowerCase();
-  async function cachePut(user, D, atlas) { try { await idbDo('readwrite', st => st.put({ v: CACHE_VER, user, D, blobs: atlas.blobs, at: Date.now(), n: D.artists.length }, cacheKey(user))); } catch (e) { console.warn('Cache:', e); } }
+  async function cachePut(user, D, atlas) { const Dc = window.TLClean ? window.TLClean(D) : D; try { await idbDo('readwrite', st => st.put({ v: CACHE_VER, user, D: Dc, blobs: atlas.blobs, at: Date.now(), n: D.artists.length }, cacheKey(user))); } catch (e) { console.warn('Cache:', e); }
+    try { if (!D.compare && window.TL && TL.enabled && localStorage.getItem('tl-autosave') === '1') { await TL.ready; if (TL.user && TL.profile) TL.saveMap(D).catch(e => console.warn('Auto-Upload:', e)); } } catch (e) { } }
   async function cacheGet(user) { try { const r = await idbDo('readonly', st => st.get(cacheKey(user))); return r && r.v === CACHE_VER ? r : null; } catch (e) { return null; } }
   async function cacheList() { try { const keys = await idbDo('readonly', st => st.getAllKeys()), out = []; for (const k of keys || []) { const r = await idbDo('readonly', st => st.get(k)); if (r && r.v === CACHE_VER) out.push({ user: r.user, at: r.at, n: r.n }); } return out.sort((x, y) => y.at - x.at); } catch (e) { return []; } }
   async function cacheDel(user) { try { await idbDo('readwrite', st => st.delete(cacheKey(user))); } catch (e) { } }
@@ -109,6 +112,7 @@
   function backToStart() { if (worker) { worker.terminate(); worker = null; } cancelled = true; $('progress').classList.remove('show'); $('landing').classList.remove('away'); }
   function errText(e) {
     if (e && e.code === 'notfound') return T('err.notfound'); if (e && e.code === 'private') return T('err.private'); if (e && (e.code === 'network' || e.code === 'http' || e.name === 'TypeError')) return T('err.network');
+    if (e && e.code === 'groupfew') return T('err.groupfew'); if (e && e.code === 'groupmode') return T('err.groupmode', { n: e.name || '' });
     if (e && e.code === 'emptyexport') return T('err.export'); if (e && e.code === 'zip') return T('err.zip');
     if (e && /Keine Streams/.test(e.message || '')) return T('err.empty'); return T('err.generic', { m: (e && e.message) || String(e) });
   }
@@ -164,6 +168,43 @@
   }
 
 
+  /* ---------- Karte eines Freundes (Konto) ---------- */
+  async function openCloud(id) {
+    cancelled = false; showProgress(['images']);
+    try {
+      if (!window.TL || !TL.enabled) throw new Error('cloud off');
+      await TL.ready; if (!TL.user || !TL.profile) { location.href = 'profile.html'; return; }
+      setStep('images', 'run', '', 0);
+      const D = await TL.loadMap(id); if (cancelled) return;
+      const at = await KKAtlas.build(D, (d, t) => setStep('images', 'run', T('p.images.n', { n: fmtN(d), m: fmtN(t) }), d / t)); if (cancelled) return;
+      setStep('images', 'done', '', 1);
+      await startViewer(D, at);
+    } catch (e) { if (!cancelled) { console.error(e); showError(e && e.status === 404 ? T('err.cloud404') : errText(e)); } }
+  }
+
+  /* ---------- Gruppenkarte (gespeicherte Karten aller Mitglieder, im Browser zusammengefuehrt) ---------- */
+  async function openGroup(gid) {
+    cancelled = false; showProgress(['images']);
+    try {
+      if (!window.TL || !TL.enabled) throw new Error('cloud off');
+      await TL.ready; if (!TL.user || !TL.profile) { location.href = 'profile.html'; return; }
+      setStep('images', 'run', '', 0);
+      const mem = (await TL.groupMembers(gid) || []).filter(m => m.status === 'member' && m.has_map);
+      if (mem.length < 2) throw { code: 'groupfew' };
+      const parts = [];
+      for (const m of mem) {
+        if (cancelled) return;
+        const D = await TL.loadMap(m.user_id);
+        parts.push({ name: m.display_name || m.username, image: (D.profile && D.profile.image) || null, D });
+        setStep('images', 'run', '', .15 * parts.length / mem.length);
+      }
+      const G = KKP.mergeGroup(parts, { groupName: parts.map(x => x.name).join(' × ') });
+      const at = await KKAtlas.build(G, (d, t) => setStep('images', 'run', T('p.images.n', { n: fmtN(d), m: fmtN(t) }), .15 + .85 * d / t)); if (cancelled) return;
+      setStep('images', 'done', '', 1);
+      await startViewer(G, at);
+    } catch (e) { if (!cancelled) { console.error(e); showError(e && e.status === 404 ? T('err.cloud404') : errText(e)); } }
+  }
+
   /* ---------- Spotify-Datenexport ---------- */
   let spFiles = [];
   function spOpen() { $('spmodal').classList.add('show'); $('sp-err').classList.add('hidden'); }
@@ -199,7 +240,7 @@
     const [html, css] = await Promise.all([fetch('viewer.html').then(r => r.text()), fetch('viewer.css').then(r => r.text())]);
     const st = document.createElement('style'); st.id = 'viewer-css'; st.textContent = css; document.head.appendChild(st);
     document.querySelectorAll('[data-landing-css]').forEach(s => { s.disabled = true; });
-    $('landing').remove(); $('progress').remove();
+    $('landing').remove(); $('progress').remove(); document.querySelectorAll('.sky').forEach(e => e.remove());
     const root = document.createElement('div'); root.id = 'viewer-root'; root.innerHTML = html.replace(/__AVATAR__/g, (D.profile && D.profile.image) || ''); document.body.appendChild(root);
     document.body.classList.add('in-viewer');
     window.__DATA__ = D; window.__ATLAS_URLS__ = { A: atlas.A, B: atlas.B, C: atlas.C }; window.__PRODUCT__ = true;
@@ -242,5 +283,7 @@
     $('perr-back').onclick = backToStart; $('pcancel').onclick = backToStart;
     document.querySelectorAll('.src[data-src]').forEach(el => el.addEventListener('click', () => { if (el.dataset.src === 'statsfm') $('user').focus(); }));
     const m = /[#&]u=([^&]+)/.exec(location.hash || ''), mf = /[#&]f=([^&]+)/.exec(location.hash || ''); if (m) { $('user').value = decodeURIComponent(m[1]); if (mf) { $('friend').value = decodeURIComponent(mf[1]); $('cmp-field').classList.remove('hidden'); } generate(decodeURIComponent(m[1]), false, mf ? decodeURIComponent(mf[1]) : ''); }
+    const mc = /[#&]cloud=([0-9a-f-]{36})/i.exec(location.hash || ''); if (mc) openCloud(mc[1]);
+    const mg = /[#&]group=([0-9a-f-]{36})/i.exec(location.hash || ''); if (mg) openGroup(mg[1]);
   });
 })();

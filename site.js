@@ -18,6 +18,18 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
   }
 
+  /* Sternenhimmel hinter allen Seiten: wenige, ruhig funkelnde Punkte (nur transform/opacity = Grafikkarte, kein Neuzeichnen) und ab und zu eine Sternschnuppe */
+  (function () {
+    if (document.querySelector('.sky')) return;
+    var sky = document.createElement('div'); sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true');
+    var seed = 11, rnd = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; }, cols = ['#f6f1e6', '#f6f1e6', '#f6f1e6', '#c9d6f5', '#f3e9d2'], lay = ['', '', '', ''];
+    for (var i = 0; i < 110; i++) { var k = i % 4, r = (.5 + rnd() * rnd() * 1.9).toFixed(1); lay[k] += '<circle cx="' + (rnd() * 1000).toFixed(0) + '" cy="' + (rnd() * 1000).toFixed(0) + '" r="' + r + '" fill="' + cols[(rnd() * cols.length) | 0] + '" fill-opacity="' + (.3 + rnd() * .5).toFixed(2) + '"/>'; }
+    var VB = 'viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice"';
+    sky.innerHTML = '<svg class="sg dr" ' + VB + '>' + lay[0] + '</svg><svg class="sg dr d2" ' + VB + '>' + lay[1] + '</svg>' +
+      '<svg class="sg tw" ' + VB + '>' + lay[2] + '</svg><svg class="sg tw t2" ' + VB + '>' + lay[3] + '</svg><i class="shoot"></i><i class="shoot s2"></i>';
+    document.body.insertBefore(sky, document.body.firstChild);
+  })();
+
   if (!sub) return;   // Startseite: Sprache, Fußzeile usw. macht app.js
 
   /* Sprache */
