@@ -369,7 +369,7 @@
 
   /* ---------- Einstellungen ---------- */
   function appearanceSeg() {
-    var cur = 'auto'; try { cur = localStorage.getItem('tl-appearance') || 'auto'; } catch (e) { }
+    var cur = 'dark'; try { cur = localStorage.getItem('tl-appearance') || 'dark'; } catch (e) { }
     var opts = [['auto', t('Automatisch', 'Automatic')], ['light', t('Hell', 'Light')], ['dark', t('Dunkel', 'Dark')]];
     return h('div', { class: 'pf-seg', role: 'radiogroup' }, opts.map(function (o) {
       return h('button', { type: 'button', role: 'radio', 'aria-checked': cur === o[0] ? 'true' : 'false', class: cur === o[0] ? 'on' : '', onclick: function () { try { localStorage.setItem('tl-appearance', o[0]); } catch (e) { } if (window.tlTheme) window.tlTheme(); render(); } }, [o[1]]);

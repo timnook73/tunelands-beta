@@ -4110,8 +4110,8 @@ function saveSettings() {
 
 /* ---------- Anwenden ---------- */
 /* Hell/Dunkel: Auswahl "tl-appearance" (auto = Systemeinstellung | light | dark), gemeinsam mit der Produktseite (theme.js). Passt das gewaehlte Design nicht zur Auswahl, springt es auf Papier bzw. Mitternacht. */
-function appearancePref() { try { const p = localStorage.getItem('tl-appearance'); if (p === 'light' || p === 'dark') return p; } catch (e) { } return 'auto'; }
-function wantScheme() { const p = appearancePref(); if (p !== 'auto') return p; return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; }
+function appearancePref() { try { const p = localStorage.getItem('tl-appearance'); if (p === 'light' || p === 'dark' || p === 'auto') return p; } catch (e) { } return 'theme'; }
+function wantScheme() { const p = appearancePref(); if (p === 'theme') return (THEMES[S.theme] || THEMES.night).ui; if (p !== 'auto') return p; return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; }
 function themeKey() { const k = THEMES[S.theme] ? S.theme : 'night', w = wantScheme(); return THEMES[k].ui === w ? k : (w === 'light' ? 'paper' : 'night'); }
 function setAppearance(v) { try { localStorage.setItem('tl-appearance', v); } catch (e) { } if (window.tlTheme) window.tlTheme(); applyTheme(); syncSettingsUI(false); }
 function applyTheme() {
@@ -4223,7 +4223,7 @@ function settingsHTML() {
     + rowSwitch('data-show', 'songs', show.songs, 'Songs als Monde') + rowSwitch('data-sw', 'rings', S.rings, 'Orbit-Ringe')
     + rowSwitch('data-show', 'links', show.links, 'Verbindungslinien') + rowRange('linkAmt', 'Stärke der Linien', 0, 2, .1)
     + rowRange('glowAmt', 'Leuchten und Nebel', 0, 2, .1);
-  h += '<div class="sect"><h3>Design</h3></div><div class="set-row"><div class="lb">Erscheinungsbild<small>Automatisch folgt der Einstellung deines Geräts.</small></div><div class="ctrl"><div class="seg sm" data-appear="1">' + [['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(o => '<button data-v="' + o[0] + '" class="' + (appearancePref() === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div></div><div class="theme-grid">'
+  h += '<div class="sect"><h3>Design</h3></div><div class="set-row"><div class="lb">Erscheinungsbild<small>Automatisch folgt der Einstellung deines Geräts.</small></div><div class="ctrl"><div class="seg sm" data-appear="1">' + [['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(o => '<button data-v="' + o[0] + '" class="' + ((appearancePref() === 'theme' ? (THEMES[S.theme] || THEMES.night).ui : appearancePref()) === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div></div><div class="theme-grid">'
     + Object.keys(THEMES).map(k => '<button class="theme-tile' + (themeKey() === k ? ' on' : '') + '" data-theme-pick="' + k + '"><div class="sw" style="background:' + THEME_SW[k] + '"><i style="left:16%;top:26%;background:#ffb27a"></i><i style="left:44%;top:50%;background:#8fb6ff;width:9px;height:9px"></i><i style="left:70%;top:24%;background:#c4a1ff;width:15px;height:15px"></i></div>' + THEMES[k].name + '</button>').join('')
     + '</div>' + rowSwitch('data-sw', 'stars', S.stars, 'Sterne im Hintergrund');
   h += '<div class="sect"><h3>Anzeige</h3></div>'
