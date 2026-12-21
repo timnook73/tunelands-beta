@@ -8,6 +8,7 @@
   --serif:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,Menlo,monospace;--r:4px;--glass:var(--panel);--pad:max(20px,4vw,calc((100vw - 1240px) / 2))}
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0}
 html{background:var(--bg);scroll-behavior:smooth;overflow-x:clip}
 body{overflow-x:clip;max-width:100vw;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:104px 104px;background-position:-1px -1px;color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -21,7 +22,7 @@ a{color:inherit}
 main{flex:1}
 
 /* ---------- Kopfzeile ---------- */
-.top{display:flex;align-items:center;justify-content:space-between;padding:18px var(--pad);position:relative;z-index:5}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(18px + var(--sat)) var(--pad) 18px;position:relative;z-index:5}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:-.01em;line-height:1}
 .brand svg{flex:none}
 .betachip{margin-left:4px;padding:2px 6px;border:1px solid var(--gold2);border-radius:2px;color:var(--gold);font:600 9.5px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase}
@@ -51,7 +52,7 @@ html[lang=de] .l-en,html[lang=en] .l-de{display:none !important}
   .top nav .profbtn::after{content:"Profil";font-size:16px}
   html[lang=en] .top nav .profbtn::after{content:"Profile"}
   #lang{align-self:flex-start;margin:12px 6px 6px}
-  .menubtn{width:40px;height:40px}.top{padding-top:14px;padding-bottom:14px}
+  .menubtn{width:40px;height:40px}.top{padding-top:calc(14px + var(--sat));padding-bottom:14px}
 }
 
 /* ---------- Gemeinsame Bausteine ---------- */
@@ -154,7 +155,7 @@ h1 em{font-style:italic;font-weight:400;color:var(--gold)}
 .faq p{color:var(--muted);margin:0 0 20px;font-size:14.5px;max-width:70ch;padding-right:30px}
 
 /* ---------- Fusszeile ---------- */
-footer{margin-top:64px;padding:30px var(--pad) calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+footer{margin-top:64px;padding:30px var(--pad) calc(24px + var(--sab));border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
 footer a{text-decoration:none}footer a:hover{color:var(--text)}
 footer .f-top{display:flex;gap:10px 28px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 footer .f-note{margin:0;flex:1 1 320px;line-height:1.55;max-width:60ch}
@@ -327,7 +328,7 @@ html.calm .sky *{animation:none !important}
 .acheck{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--muted);line-height:1.5;cursor:pointer}.acheck input{margin-top:3px;flex:none;accent-color:#f3e9d2;width:16px;height:16px}
 
 /* App installieren */
-.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:16px;background:rgba(15,19,32,.96);border:1px solid var(--line2,rgba(255,255,255,.18));box-shadow:0 12px 40px rgba(0,0,0,.5);backdrop-filter:blur(14px)}
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--sab));z-index:40;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:16px;background:rgba(15,19,32,.96);border:1px solid var(--line2,rgba(255,255,255,.18));box-shadow:0 12px 40px rgba(0,0,0,.5);backdrop-filter:blur(14px)}
 .inst[hidden]{display:none}
 .inst img{border-radius:10px;flex:none}
 .inst .it{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.3}
@@ -370,7 +371,7 @@ html.calm .sky *{animation:none !important}
 #acct .pf-av.sm{width:40px;height:40px;font-size:17px}
 #acct .pf-av.sq{border-radius:8px}
 #acct .pf-av.off{opacity:.45}
-#acct .pf-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:4;background:var(--bg);margin:0 -2px}
+#acct .pf-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;position:sticky;top:var(--sat);z-index:4;background:var(--bg);margin:0 -2px}
 #acct .pf-tabs::-webkit-scrollbar{display:none}
 #acct .pf-tab{position:relative;padding:13px 11px;color:var(--muted);font-size:14.5px;flex:1 1 auto;text-align:center;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
 #acct .pf-tab.on{color:var(--text);border-bottom-color:var(--gold)}

@@ -479,7 +479,7 @@ function availBox() {
   const dw = document.body.classList.contains('drawer-open') && window.innerWidth > 900 ? (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--drawer-w')) + 28) : 0;
   const off = document.body.classList.contains('tl-off'), clean = document.body.classList.contains('clean');
   if (document.body.classList.contains('mob') && !clean) {
-    const dr = document.body.classList.contains('drawer-open'), full = document.body.classList.contains('sheet-full'), t0 = 78, y1 = dr ? (full ? H - 120 : Math.round(H * .46) - 8) : H - 86 - (off ? 0 : 158);
+    const dr = document.body.classList.contains('drawer-open'), full = document.body.classList.contains('sheet-full'), ti = (window.tlInset && window.tlInset.t) || 0, bi = (window.tlInset && window.tlInset.b) || 0, t0 = 78 + ti, y1 = dr ? (full ? H - 120 - bi : Math.round(H * .46) - 8) : H - 86 - bi - (off ? 0 : 158);
     return { x0: 0, x1: W, y0: t0, y1, w: W, h: Math.max(120, y1 - t0), dw: 0 };
   }
   const top = clean ? 20 : (window.innerWidth > 900 ? 76 : 70), bottom = clean ? 20 : off ? (window.innerWidth > 900 ? 40 : 64) : (window.innerWidth > 900 ? 130 : 120);
