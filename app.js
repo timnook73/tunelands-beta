@@ -6,7 +6,7 @@
     de: {
       'nav.privacy': 'Datenschutz', 'nav.how': 'So geht’s', 'nav.faq': 'Fragen',
       'brand': 'Tunelands', 'hero.kicker': 'Der Atlas deiner Musik', 'hero.title': 'Deine Musik als <em>Landkarte</em>.', 'hero.lead': 'Jeder Artist, den du gehört hast, wird ein Punkt. Ähnliche Musik liegt nebeneinander, Genres bilden Kontinente, und je länger du etwas gehört hast, desto größer wird es.', 'hero.fig': 'Abb. 1', 'hero.cap': 'Karte von timnook73 · 1.916 Artists', 'leg.title': 'Legende', 'leg.1': 'Größe', 'leg.1d': 'Je länger du einen Artist gehört hast, desto größer ist sein Kreis.', 'leg.2': 'Nähe', 'leg.2d': 'Artists, die Hörer oft zusammen hören, liegen nebeneinander.', 'leg.3': 'Farbe', 'leg.3d': 'Jede Farbe ist ein Kontinent, also ein Genre wie Indie, Deutschrap oder Elektronik.', 'src.ok': 'verfügbar', 'demo.fig': 'Abb. 2', 'demo.alt': 'Ausschnitt einer Tunelands-Karte: der Kontinent Deutsch-Indie mit großen und kleinen farbigen Kreisen für Artists, beschriftet mit ihren Namen.',
-      'in.prefix': 'stats.fm/user/', 'in.prefix2': 'Freund: stats.fm/user/', 'in.cmp': '+ Mit einem Freund vergleichen', 'in.cmp.ph': 'name-des-freundes', 'in.placeholder': 'dein-name', 'in.go': 'Karte erstellen', 'gm.label': 'Genre-Zuordnung', 'gm.world': 'Feste Genre-Welt', 'gm.world.d': 'Gleiche Musik, gleiche Karte. Feste Kontinente, Farben und Nachbarn.', 'gm.data': 'Aus deinen Daten', 'gm.data.d': 'Gruppen entstehen aus deinem Hörverhalten. Kann Fehler enthalten, du kannst jeden Artist verschieben.', 'in.hint': 'Dein stats.fm-Profil muss öffentlich sein. Alles wird in deinem Browser berechnet – ohne Konto wird nichts auf einem Server gespeichert.',
+      'in.prefix': 'stats.fm/user/', 'in.prefix2': 'Freund: stats.fm/user/', 'in.cmp': '+ Mit einem Freund vergleichen', 'in.cmp.ph': 'name-des-freundes', 'in.placeholder': 'dein-name', 'in.go': 'Karte erstellen', 'gm.label': 'Genre-Zuordnung', 'gm.world': 'Feste Genre-Welt', 'gm.world.d': 'Empfohlen. Jeder Artist landet nach seinen Genre-Tags auf einem festen Kontinent (z. B. Deutschrap, Indie, Pop). Gleiche Musik ergibt immer die gleiche Karte, und Karten verschiedener Leute passen zusammen.', 'adv.title': 'Erweiterte Optionen', 'adv.opt': 'optional', 'adv.intro': 'Du musst hier nichts einstellen. Die Voreinstellung passt für fast alle. Die Option legt nur fest, wie deine Artists den Genre-Kontinenten zugeordnet werden.', 'gm.data': 'Aus deinen Daten', 'gm.data.d': 'Die Kontinente entstehen aus deinem eigenen Hörverhalten (welche Artists hörst du oft zusammen?). Persönlicher, aber jede Karte sieht anders aus und kann Fehler enthalten. Du kannst jeden Artist verschieben.', 'in.hint': 'Dein stats.fm-Profil muss öffentlich sein. Alles wird in deinem Browser berechnet. Ohne Konto wird nichts auf einem Server gespeichert.', 'faq.survey': 'Zur Umfrage →', 'demo.loading': 'Demo-Karte wird geladen …',
       'src.title': 'Woher kommen deine Daten?', 'src.statsfm': 'stats.fm', 'src.statsfm.d': 'Am schnellsten: Nutzername eingeben, fertig. Funktioniert mit Spotify und Apple Music.', 'src.spotify': 'Spotify-Datenexport', 'src.spotify.d': 'Du hast keinen stats.fm-Account? Lade deinen Export von Spotify hoch.', 'src.lastfm': 'Last.fm', 'src.lastfm.d': 'Kommt bald.', 'src.soon': 'bald',
       'how.title': 'In drei Schritten', 'how.1': 'Nutzername eingeben', 'how.1d': 'Dein stats.fm-Name genügt – kein Login, keine Anmeldung.', 'how.2': 'Berechnen lassen', 'how.2d': 'Deine Streams werden geladen, ähnliche Artists gefunden und zu Genre-Kontinenten geordnet. Das dauert etwa eine Minute.', 'how.3': 'Erkunden & teilen', 'how.3d': 'Zoome hinein, filtere nach Tag, finde Verbindungen zwischen Artists und exportiere die Karte als PDF.',
       'faq.title': 'Fragen', 'faq.q1': 'Was passiert mit meinen Daten?', 'faq.a1': 'Die Seite ruft öffentliche Daten deines stats.fm-Profils direkt in deinem Browser ab und berechnet die Karte lokal. Ohne Konto gibt es keinen Server, der deine Daten empfängt oder speichert. Ein Konto ist freiwillig; dann speichert Tunelands nur, was du ausdrücklich speicherst (Details in der Datenschutzerklärung).',
@@ -22,13 +22,13 @@
       'sp.s1': 'Öffne spotify.com/account/privacy und melde dich an.', 'sp.s2': 'Wähle „Erweiterter Streaming-Verlauf“ (Extended streaming history) und fordere die Daten an.', 'sp.s3': 'Spotify schickt dir eine E-Mail mit einem Download-Link. Das dauert meist ein paar Tage, manchmal bis zu 30 Tage.', 'sp.s4': 'Lade die ZIP-Datei herunter und wähle sie unten aus, oder die Dateien „Streaming_History_Audio_….json“ daraus.',
       'sp.drop': 'ZIP oder JSON-Dateien hierher ziehen oder auswählen', 'sp.name': 'Anzeigename', 'sp.name.ph': 'Mein Spotify', 'sp.files': '{n} Datei(en) ausgewählt', 'err.export': 'In diesen Dateien wurde kein Streaming-Verlauf gefunden. Du brauchst die Dateien „Streaming_History_Audio_….json“ aus dem erweiterten Export.', 'err.zip': 'Die ZIP-Datei konnte nicht gelesen werden.',
       'recent.title': 'Zuletzt geöffnet', 'recent.saved': 'gespeichert am {d} · {n} Artists', 'recent.remove': 'Entfernen',
-      'demo.badge': 'Demo-Karte', 'demo.title': 'Schau dir eine fertige Karte an', 'demo.d': 'Ausschnitt aus der Karte von timnook73, der das Projekt baut. Auf einer echten Karte zoomst du bis zu einzelnen Songs, die als kleine Monde um ihren Artist kreisen.', 'demo.go': 'Demo-Karte öffnen', 'faq.q5': 'Brauche ich ein Konto oder ein Login?', 'faq.a5': 'Nein. Es gibt keine Registrierung. Du gibst nur deinen stats.fm-Namen ein (oder lädst deinen Spotify-Export hoch) und bekommst deine Karte.', 'faq.q6': 'Funktioniert das mit Spotify, Apple Music oder Last.fm?', 'faq.a6': 'Ja, über stats.fm: Es verbindet sich mit Spotify und Apple Music, deine Karte nutzt dann dessen öffentliche Daten. Ohne stats.fm kannst du den Spotify-Datenexport hochladen. Last.fm folgt später.', 'faq.q7': 'Wo wird meine Karte gespeichert? Kann ich sie teilen?', 'faq.a7': 'Fertige Karten bleiben nur in deinem Browser (unter „Zuletzt geöffnet“). Teilen kannst du sie als Bild oder PDF-Poster. Wenn du den Link mit deinem Namen weitergibst, berechnet die Seite die Karte beim Öffnen neu – das klappt nur bei öffentlichem stats.fm-Profil.', 'faq.q8': 'Warum stimmen Genres oder Kontinente manchmal nicht?', 'faq.a8': 'Genres kommen von stats.fm und werden automatisch zu Kontinenten gebündelt, das ist nicht immer perfekt. In der Karte kannst du in der Detailansicht eines Artists oder Songs über „Fehler melden“ Kontinent und Genre für deine Karte selbst korrigieren.', 'faq.q9': 'Kann ich meine Karte aktuell halten?', 'faq.a9': 'Ja, bei stats.fm-Karten lassen sich neue Streams nachladen, und der Live-Modus zeigt laufend, was du gerade hörst.', 'faq.q10': 'Ist das eine App?', 'faq.a10': 'Es ist eine Web-App. Am Handy kannst du sie über das Browser-Menü („Zum Startbildschirm hinzufügen“, in Safari über „Teilen“) wie eine App ablegen.', 'faq.q11': 'Wer steckt dahinter? Ist das offiziell von stats.fm oder Spotify?', 'faq.a11': 'Nein, es ist ein unabhängiges Ein-Personen-Projekt ohne Verbindung zu stats.fm oder Spotify. Die Daten kommen aus den öffentlichen Schnittstellen von stats.fm.', 'faq.q12': 'Was bedeutet „Beta“ und wie gebe ich Feedback?', 'faq.a12': 'Das Projekt ist noch jung: Es kann Fehler geben und Dinge ändern sich. Über „Feedback“ unten (oder in der Karte im Menü) erreichst du die kurze Umfrage. Das hilft am meisten.',
+      'demo.badge': 'Demo-Karte', 'demo.title': 'Schau dir eine fertige Karte an', 'demo.d': 'Ausschnitt aus der Karte von timnook73, der das Projekt baut. Auf einer echten Karte zoomst du bis zu einzelnen Songs, die als kleine Monde um ihren Artist kreisen.', 'demo.go': 'Demo-Karte öffnen', 'faq.q5': 'Brauche ich ein Konto oder ein Login?', 'faq.a5': 'Für deine Karte nicht: stats.fm-Namen eingeben (oder Spotify-Export hochladen), fertig. Ein Konto ist freiwillig. Es lohnt sich, wenn du dein Profil, Freunde, Gruppen und deine gespeicherten Karten auf mehreren Geräten nutzen willst.', 'faq.q6': 'Funktioniert das mit Spotify, Apple Music oder Last.fm?', 'faq.a6': 'Ja, über stats.fm: Es verbindet sich mit Spotify und Apple Music, deine Karte nutzt dann dessen öffentliche Daten. Ohne stats.fm kannst du den Spotify-Datenexport hochladen. Last.fm folgt später.', 'faq.q7': 'Wo wird meine Karte gespeichert? Kann ich sie teilen?', 'faq.a7': 'Ohne Konto bleiben fertige Karten nur in deinem Browser (unter „Zuletzt geöffnet“), samt der geladenen Cover. Teilen kannst du sie als Bild oder PDF-Poster. Mit Konto kannst du Karten speichern und Freunden zeigen. Wenn du den Link mit deinem Namen weitergibst, berechnet die Seite die Karte beim Öffnen neu. Das klappt nur bei öffentlichem stats.fm-Profil.', 'faq.q8': 'Warum stimmen Genres oder Kontinente manchmal nicht?', 'faq.a8': 'Genres kommen von stats.fm und werden automatisch zu Kontinenten gebündelt, das ist nicht immer perfekt. In der Karte kannst du in der Detailansicht eines Artists oder Songs über „Fehler melden“ Kontinent und Genre für deine Karte selbst korrigieren.', 'faq.q9': 'Kann ich meine Karte aktuell halten?', 'faq.a9': 'Ja, bei stats.fm-Karten lassen sich neue Streams nachladen, und der Live-Modus zeigt laufend, was du gerade hörst.', 'faq.q10': 'Ist das eine App?', 'faq.a10': 'Es ist eine Web-App. Am Handy kannst du sie über das Browser-Menü („Zum Startbildschirm hinzufügen“, in Safari über „Teilen“) wie eine App ablegen.', 'faq.q11': 'Wer steckt dahinter? Ist das offiziell von stats.fm oder Spotify?', 'faq.a11': 'Nein, es ist ein unabhängiges Ein-Personen-Projekt ohne Verbindung zu stats.fm oder Spotify. Die Daten kommen aus den öffentlichen Schnittstellen von stats.fm.', 'faq.q12': 'Was bedeutet „Beta“ und wie gebe ich Feedback?', 'faq.a12': 'Das Projekt ist noch jung: Es kann Fehler geben und Dinge ändern sich. Die kurze Umfrage hilft am meisten:',
       'lang.switch': 'English'
     },
     en: {
       'nav.privacy': 'Privacy', 'nav.how': 'How it works', 'nav.faq': 'FAQ',
       'brand': 'Tunelands', 'hero.kicker': 'The atlas of your music', 'hero.title': 'Your music as a <em>map</em>.', 'hero.lead': 'Every artist you listened to becomes a dot. Similar music sits side by side, genres form continents, and the longer you listened, the bigger it grows.', 'hero.fig': 'Fig. 1', 'hero.cap': 'Map of timnook73 · 1,916 artists', 'leg.title': 'Key', 'leg.1': 'Size', 'leg.1d': 'The longer you listened to an artist, the bigger its circle.', 'leg.2': 'Closeness', 'leg.2d': 'Artists that listeners often play together sit side by side.', 'leg.3': 'Color', 'leg.3d': 'Each color is a continent, which means a genre such as indie, German rap or electronic.', 'src.ok': 'available', 'demo.fig': 'Fig. 2', 'demo.alt': 'Detail of a Tunelands map: the German indie continent with large and small colored circles for artists, labeled with their names.',
-      'in.prefix': 'stats.fm/user/', 'in.prefix2': 'Friend: stats.fm/user/', 'in.cmp': '+ Compare with a friend', 'in.cmp.ph': 'friends-name', 'in.placeholder': 'your-name', 'in.go': 'Create my map', 'gm.label': 'Genre assignment', 'gm.world': 'Fixed genre world', 'gm.world.d': 'Same music, same map. Fixed continents, colors and neighbors.', 'gm.data': 'From your data', 'gm.data.d': 'Groups grow out of your listening. May contain mistakes, and you can move any artist.', 'in.hint': 'Your stats.fm profile must be public. Everything is computed in your browser – without an account nothing is stored on a server.',
+      'in.prefix': 'stats.fm/user/', 'in.prefix2': 'Friend: stats.fm/user/', 'in.cmp': '+ Compare with a friend', 'in.cmp.ph': 'friends-name', 'in.placeholder': 'your-name', 'in.go': 'Create my map', 'gm.label': 'Genre assignment', 'gm.world': 'Fixed genre world', 'gm.world.d': 'Recommended. Every artist lands on a fixed continent based on its genre tags (e.g. German rap, indie, pop). The same music always gives the same map, and maps of different people fit together.', 'adv.title': 'Advanced options', 'adv.opt': 'optional', 'adv.intro': 'You do not have to set anything here. The default works for almost everyone. This option only decides how your artists are assigned to genre continents.', 'gm.data': 'From your data', 'gm.data.d': 'Continents grow out of your own listening (which artists do you play together?). More personal, but every map looks different and may contain mistakes. You can move any artist.', 'in.hint': 'Your stats.fm profile must be public. Everything is computed in your browser. Without an account nothing is stored on a server.', 'faq.survey': 'Open the survey →', 'demo.loading': 'Loading demo map …',
       'src.title': 'Where does your data come from?', 'src.statsfm': 'stats.fm', 'src.statsfm.d': 'Fastest: enter your username, done. Works with Spotify and Apple Music.', 'src.spotify': 'Spotify data export', 'src.spotify.d': 'No stats.fm account? Upload your export from Spotify.', 'src.lastfm': 'Last.fm', 'src.lastfm.d': 'Coming soon.', 'src.soon': 'soon',
       'how.title': 'Three steps', 'how.1': 'Enter your username', 'how.1d': 'Your stats.fm name is enough – no login, no sign-up.', 'how.2': 'Let it compute', 'how.2d': 'Your streams are loaded, similar artists found and arranged into genre continents. Takes about a minute.', 'how.3': 'Explore & share', 'how.3d': 'Zoom in, filter by day, find connections between artists and export the map as a PDF.',
       'faq.title': 'FAQ', 'faq.q1': 'What happens to my data?', 'faq.a1': 'This page fetches the public data of your stats.fm profile directly in your browser and computes the map locally. Without an account there is no server that receives or stores your data. An account is optional; then Tunelands only stores what you explicitly save (details in the privacy policy).',
@@ -44,7 +44,7 @@
       'sp.s1': 'Open spotify.com/account/privacy and sign in.', 'sp.s2': 'Choose “Extended streaming history” and request your data.', 'sp.s3': 'Spotify emails you a download link. This usually takes a few days, sometimes up to 30 days.', 'sp.s4': 'Download the ZIP file and select it below, or the “Streaming_History_Audio_….json” files from it.',
       'sp.drop': 'Drag ZIP or JSON files here or choose', 'sp.name': 'Display name', 'sp.name.ph': 'My Spotify', 'sp.files': '{n} file(s) selected', 'err.export': 'No streaming history was found in these files. You need the “Streaming_History_Audio_….json” files from the extended export.', 'err.zip': 'The ZIP file could not be read.',
       'recent.title': 'Recently opened', 'recent.saved': 'saved {d} · {n} artists', 'recent.remove': 'Remove',
-      'demo.badge': 'Demo map', 'demo.title': 'See a finished map', 'demo.d': 'Detail of the map of timnook73, who builds the project. On a real map you zoom in down to single songs, which orbit their artist as small moons.', 'demo.go': 'Open demo map', 'faq.q5': 'Do I need an account or a login?', 'faq.a5': 'No. There is no sign-up. You just enter your stats.fm name (or upload your Spotify export) and get your map.', 'faq.q6': 'Does it work with Spotify, Apple Music or Last.fm?', 'faq.a6': 'Yes, via stats.fm: it connects to Spotify and Apple Music, and your map uses its public data. Without stats.fm you can upload the Spotify data export. Last.fm follows later.', 'faq.q7': 'Where is my map stored? Can I share it?', 'faq.a7': 'Finished maps stay in your browser only (under “Recently opened”). You can share them as an image or PDF poster. If you pass on a link with your name, the page recomputes the map when opened – that only works with a public stats.fm profile.', 'faq.q8': 'Why are genres or continents sometimes wrong?', 'faq.a8': 'Genres come from stats.fm and are grouped into continents automatically, which is not always perfect. In the map, open the details of an artist or song and use “Report a problem” to correct the continent and genre for your own map.', 'faq.q9': 'Can I keep my map up to date?', 'faq.a9': 'Yes. For stats.fm maps you can reload new streams, and Live mode keeps showing what you are playing right now.', 'faq.q10': 'Is this an app?', 'faq.a10': 'It is a web app. On your phone you can put it on the home screen via the browser menu (“Add to Home screen”, in Safari via “Share”).', 'faq.q11': 'Who is behind this? Is it official from stats.fm or Spotify?', 'faq.a11': 'No, it is an independent one-person project with no connection to stats.fm or Spotify. The data comes from the public interfaces of stats.fm.', 'faq.q12': 'What does “beta” mean and how do I give feedback?', 'faq.a12': 'The project is young: there may be bugs and things will change. Use “Feedback” below (or the menu inside the map) for the short survey. That helps the most.',
+      'demo.badge': 'Demo map', 'demo.title': 'See a finished map', 'demo.d': 'Detail of the map of timnook73, who builds the project. On a real map you zoom in down to single songs, which orbit their artist as small moons.', 'demo.go': 'Open demo map', 'faq.q5': 'Do I need an account or a login?', 'faq.a5': 'Not for your map: enter your stats.fm name (or upload your Spotify export) and you are done. An account is optional. It is worth it if you want a profile, friends, groups and your saved maps on several devices.', 'faq.q6': 'Does it work with Spotify, Apple Music or Last.fm?', 'faq.a6': 'Yes, via stats.fm: it connects to Spotify and Apple Music, and your map uses its public data. Without stats.fm you can upload the Spotify data export. Last.fm follows later.', 'faq.q7': 'Where is my map stored? Can I share it?', 'faq.a7': 'Without an account finished maps stay in your browser only (under “Recently opened”), including the loaded covers. You can share them as an image or PDF poster. With an account you can save maps and show them to friends. If you pass on a link with your name, the page recomputes the map when opened. That only works with a public stats.fm profile.', 'faq.q8': 'Why are genres or continents sometimes wrong?', 'faq.a8': 'Genres come from stats.fm and are grouped into continents automatically, which is not always perfect. In the map, open the details of an artist or song and use “Report a problem” to correct the continent and genre for your own map.', 'faq.q9': 'Can I keep my map up to date?', 'faq.a9': 'Yes. For stats.fm maps you can reload new streams, and Live mode keeps showing what you are playing right now.', 'faq.q10': 'Is this an app?', 'faq.a10': 'It is a web app. On your phone you can put it on the home screen via the browser menu (“Add to Home screen”, in Safari via “Share”).', 'faq.q11': 'Who is behind this? Is it official from stats.fm or Spotify?', 'faq.a11': 'No, it is an independent one-person project with no connection to stats.fm or Spotify. The data comes from the public interfaces of stats.fm.', 'faq.q12': 'What does “beta” mean and how do I give feedback?', 'faq.a12': 'The project is young: there may be bugs and things will change. The short survey helps the most:',
       'lang.switch': 'Deutsch'
     }
   };
@@ -67,6 +67,8 @@
   function footLinks() {
     const cfg = window.__KK_CFG__ || {}, pick = v => (v && typeof v === 'object') ? (v[LANG] || v.de || v.en || '') : (v || '');
     [['foot-fb', cfg.feedback], ['foot-donate', cfg.donate]].forEach(([id, v]) => { const url = pick(v); if (url && $(id)) { $(id).href = url; $(id).classList.remove('hidden'); } });
+    const fbUrl = pick(cfg.feedback), fa = document.querySelector('[data-i="faq.a12"]');
+    if (fa) { fa.querySelectorAll('a.faqlink').forEach(x => x.remove()); if (fbUrl) { const a = document.createElement('a'); a.className = 'faqlink'; a.href = fbUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = T('faq.survey'); fa.appendChild(document.createTextNode(' ')); fa.appendChild(a); } }
     if (cfg.social) ['instagram', 'tiktok', 'youtube'].forEach(n => { const a = document.querySelector('.f-soc .fsoc-' + n); if (!a) return; if (cfg.social[n]) a.href = cfg.social[n]; else a.classList.add('hidden'); });
   }
 
@@ -78,7 +80,12 @@
   async function cachePut(user, D, atlas) { const Dc = window.TLClean ? window.TLClean(D) : D; try { await idbDo('readwrite', st => st.put({ v: CACHE_VER, user, D: Dc, blobs: atlas.blobs, at: Date.now(), n: D.artists.length }, cacheKey(user))); } catch (e) { console.warn('Cache:', e); }
     try { if (!D.compare && window.TL && TL.enabled && localStorage.getItem('tl-autosave') === '1') { await TL.ready; if (TL.user && TL.profile) TL.saveMap(D).catch(e => console.warn('Auto-Upload:', e)); } } catch (e) { } }
   async function cacheGet(user) { try { const r = await idbDo('readonly', st => st.get(cacheKey(user))); return r && r.v === CACHE_VER ? r : null; } catch (e) { return null; } }
-  async function cacheList() { try { const keys = await idbDo('readonly', st => st.getAllKeys()), out = []; for (const k of keys || []) { const r = await idbDo('readonly', st => st.get(k)); if (r && r.v === CACHE_VER) out.push({ user: r.user, at: r.at, n: r.n }); } return out.sort((x, y) => y.at - x.at); } catch (e) { return []; } }
+  async function cacheList() { try { const keys = await idbDo('readonly', st => st.getAllKeys()), out = []; for (const k of keys || []) { if (String(k).indexOf('c:') === 0) continue; const r = await idbDo('readonly', st => st.get(k)); if (r && r.v === CACHE_VER) out.push({ user: r.user, at: r.at, n: r.n }); } return out.sort((x, y) => y.at - x.at); } catch (e) { return []; } }
+  /* Gespeicherte Karten (Konto): fertige Daten + Atlas je Karte, gueltig solange updated_at gleich bleibt */
+  async function cloudCacheGet(id, stamp) { try { const r = await idbDo('readonly', st => st.get('c:' + id)); return r && r.v === CACHE_VER && stamp && r.stamp === stamp ? r : null; } catch (e) { return null; } }
+  async function cloudCachePut(id, stamp, D, at) {
+    try { const Dc = window.TLClean ? window.TLClean(D) : D; if (D.view) Dc.view = D.view; await idbDo('readwrite', st => st.put({ v: CACHE_VER, user: 'c:' + id, D: Dc, blobs: at.blobs, at: Date.now(), n: D.artists.length, stamp: stamp }, 'c:' + id)); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { } } catch (e) { console.warn('Cache:', e); }
+  }
   async function cacheDel(user) { try { await idbDo('readwrite', st => st.delete(cacheKey(user))); } catch (e) { } }
   const fmtDate = t => new Date(t).toLocaleDateString(LANG === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   async function renderRecent() {
@@ -168,6 +175,40 @@
   }
 
 
+  /* ---------- Gespeicherte Ansicht (Einstellungen, Kontinente, Korrekturen) einer Konto-Karte ----------
+     Eigene Karte: fehlende lokale Werte werden aufgefuellt (z. B. auf einem neuen Geraet). Fremde Karte: die Werte gelten nur im Arbeitsspeicher, dein eigener Speicher bleibt unberuehrt. */
+  const VIEW_KEY = /^(klangkarte-einstellungen-v2|klangkarte-kontinente-v4:[^]*|kk-fix:[^]*)$/;
+  function applyView(D, ownerId) {
+    const v = D && D.view; if (!v || typeof v.keys !== 'object' || !v.keys) return;
+    const keys = {}; Object.keys(v.keys).forEach(k => { const x = v.keys[k]; if (VIEW_KEY.test(k) && (x === null || (typeof x === 'string' && x.length < 3e6))) keys[k] = x; });
+    if (!Object.keys(keys).length) return;
+    const mine = !!(window.TL && TL.user && ownerId === TL.user.id);
+    if (mine) { Object.keys(keys).forEach(k => { try { if (keys[k] && localStorage.getItem(k) == null) localStorage.setItem(k, keys[k]); } catch (e) { } }); return; }
+    const P = Storage.prototype, g = P.getItem, st = P.setItem, rm = P.removeItem, own = Object.prototype.hasOwnProperty;
+    P.getItem = function (k) { return this === localStorage && own.call(keys, k) ? keys[k] : g.call(this, k); };
+    P.setItem = function (k, x) { if (this === localStorage && own.call(keys, k)) { keys[k] = String(x); return; } return st.call(this, k, x); };
+    P.removeItem = function (k) { if (this === localStorage && own.call(keys, k)) { keys[k] = null; return; } return rm.call(this, k); };
+  }
+
+  /* ---------- Gespeicherte Karte aus dem Konto (mehrere pro Person; Besitzer-ID + Karten-ID) ---------- */
+  async function openSlot(owner, id) {
+    cancelled = false; showProgress(['images']);
+    try {
+      if (!window.TL || !TL.enabled) throw new Error('cloud off');
+      await TL.ready; if (!TL.user || !TL.profile) { try { sessionStorage.setItem('tl-return', 'index.html#slot=' + owner + '/' + id); } catch (e) { } location.href = 'profile.html'; return; }
+      setStep('images', 'run', '', 0);
+      const rows = await TL.slots(owner).catch(() => []), info = rows.find(x => x.id === id); if (!info) throw { status: 404 };
+      const key = 's:' + id, hit = await cloudCacheGet(key, info.updated_at);
+      if (hit) { setStep('images', 'done', '', 1); applyView(hit.D, owner); await startViewer(hit.D, { A: URL.createObjectURL(hit.blobs.A), B: URL.createObjectURL(hit.blobs.B), C: URL.createObjectURL(hit.blobs.C) }); return; }
+      const D = JSON.parse(await TL.loadSlot(owner, id)); if (cancelled) return;
+      const at = await KKAtlas.build(D, (d, t) => setStep('images', 'run', T('p.images.n', { n: fmtN(d), m: fmtN(t) }), d / t)); if (cancelled) return;
+      setStep('images', 'done', '', 1);
+      cloudCachePut(key, info.updated_at, D, at);
+      applyView(D, owner);
+      await startViewer(D, at);
+    } catch (e) { if (!cancelled) { console.error(e); showError(e && e.status === 404 ? T('err.cloud404') : errText(e)); } }
+  }
+
   /* ---------- Karte eines Freundes (Konto) ---------- */
   async function openCloud(id) {
     cancelled = false; showProgress(['images']);
@@ -175,9 +216,14 @@
       if (!window.TL || !TL.enabled) throw new Error('cloud off');
       await TL.ready; if (!TL.user || !TL.profile) { location.href = 'profile.html'; return; }
       setStep('images', 'run', '', 0);
+      const info = await TL.friendSummary(id).catch(() => null), stamp = (info && info.updated_at) || '';
+      const hit = await cloudCacheGet(id, stamp);
+      if (hit) { setStep('images', 'done', '', 1); applyView(hit.D, id); await startViewer(hit.D, { A: URL.createObjectURL(hit.blobs.A), B: URL.createObjectURL(hit.blobs.B), C: URL.createObjectURL(hit.blobs.C) }); return; }   // schon geladen: sofort oeffnen
       const D = await TL.loadMap(id); if (cancelled) return;
       const at = await KKAtlas.build(D, (d, t) => setStep('images', 'run', T('p.images.n', { n: fmtN(d), m: fmtN(t) }), d / t)); if (cancelled) return;
       setStep('images', 'done', '', 1);
+      if (stamp) cloudCachePut(id, stamp, D, at);
+      applyView(D, id);
       await startViewer(D, at);
     } catch (e) { if (!cancelled) { console.error(e); showError(e && e.status === 404 ? T('err.cloud404') : errText(e)); } }
   }
@@ -235,6 +281,21 @@
     } catch (e) { if (!cancelled) { console.error(e); showError(errText(e)); } }
   }
 
+  /* ---------- Demo-Karte: fertig berechnete Karte (demo/), ohne stats.fm-Abruf; Quelle: make_demo.py ---------- */
+  async function openDemo() {
+    cancelled = false; showProgress(['images']);
+    try {
+      setStep('images', 'run', T('demo.loading'), .05);
+      const meta = await fetch('demo/map.json').then(r => { if (!r.ok) throw new Error('demo'); return r.json(); });
+      const get = async n => { const r = await fetch('demo/' + n); if (!r.ok) throw new Error('demo'); return r.blob(); };
+      const [A, B, C] = await Promise.all([get('A.webp'), get('B.webp'), get('C.webp')]);
+      if (cancelled) return;
+      setStep('images', 'done', '', 1);
+      meta.demo = true;
+      await startViewer(meta, { A: URL.createObjectURL(A), B: URL.createObjectURL(B), C: URL.createObjectURL(C) });
+    } catch (e) { if (!cancelled) { console.error(e); showError(errText(e)); } }
+  }
+
   /* ---------- Viewer starten ---------- */
   async function startViewer(D, atlas) {
     const [html, css] = await Promise.all([fetch('viewer.html').then(r => r.text()), fetch('viewer.css').then(r => r.text())]);
@@ -262,6 +323,7 @@
       setTimeout(() => { let n = 0, t0 = 0, hid = document.hidden; const vc = () => { hid = true; }; document.addEventListener('visibilitychange', vc); const f = t => { if (!t0) t0 = t; n++; if (t - t0 < 2000) requestAnimationFrame(f); else { document.removeEventListener('visibilitychange', vc); if (!hid && n / ((t - t0) / 1000) < 40) document.documentElement.classList.add('calm'); } }; requestAnimationFrame(f); }, 3000);
     } catch (e) { }
     if (cfg.demo && $('demo-go')) $('demo-go').href = cfg.demo; else if (cfg.demo === '' && $('demo')) $('demo').remove();
+    else if ($('demo-go')) { $('demo-go').setAttribute('href', '#demo-map'); $('demo-go').onclick = e => { e.preventDefault(); openDemo(); }; }
     /* Einblenden beim Scrollen (nicht bei "weniger Bewegung") */
     try {
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
@@ -283,6 +345,8 @@
     $('perr-back').onclick = backToStart; $('pcancel').onclick = backToStart;
     document.querySelectorAll('.src[data-src]').forEach(el => el.addEventListener('click', () => { if (el.dataset.src === 'statsfm') $('user').focus(); }));
     const m = /[#&]u=([^&]+)/.exec(location.hash || ''), mf = /[#&]f=([^&]+)/.exec(location.hash || ''); if (m) { $('user').value = decodeURIComponent(m[1]); if (mf) { $('friend').value = decodeURIComponent(mf[1]); $('cmp-field').classList.remove('hidden'); } generate(decodeURIComponent(m[1]), false, mf ? decodeURIComponent(mf[1]) : ''); }
+    if (/[#&]demo-map\b/.test(location.hash || '')) openDemo();
+    const ms = /[#&]slot=([0-9a-f-]{36})[\/.]([0-9a-f-]{36})/i.exec(location.hash || ''); if (ms) openSlot(ms[1], ms[2]);
     const mc = /[#&]cloud=([0-9a-f-]{36})/i.exec(location.hash || ''); if (mc) openCloud(mc[1]);
     const mg = /[#&]group=([0-9a-f-]{36})/i.exec(location.hash || ''); if (mg) openGroup(mg[1]);
   });

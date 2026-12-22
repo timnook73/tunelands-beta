@@ -2093,7 +2093,7 @@ $('caption').addEventListener('click', e => {
 });
 
 /* ---------- Verbindungs-Finder: kuerzeste Kette zwischen zwei Artists/Songs + Begruendung je Schritt ---------- */
-const LK = { a: null, b: null, routes: [], ri: 0, msg: '' };
+const LK = { a: null, b: null, routes: [], ri: 0, msg: '', mode: (() => { try { const m = localStorage.getItem('kk-lkmode'); return m === 'songs' || m === 'all' ? m : 'mixed'; } catch (e) { return 'mixed'; } })() };
 let GR = null;
 
 /* Graph: Nachbarschaften der Karte + gemeinsame Songs (Feature-Kanten). Kante = { sim, feat } */
@@ -2111,7 +2111,15 @@ function graph() {
   trk.forEach(t => { if (t.a.length > 1) for (let x = 0; x < t.a.length; x++) for (let y = x + 1; y < t.a.length; y++) put(t.a[x], t.a[y], 0, true); });
   return GR;
 }
-const edgeCost = e => e.feat ? .85 : 1 + 1.4 * (1 - Math.min(1, e.sim));
+/* Kosten je Kante. Gemeinsame Songs (Feature) sind harte Fakten; Aehnlichkeit stammt nur aus Genre-Tags und Hoerprofil und ist deutlich weicher.
+   songs = nur Features, mixed = Features stark bevorzugt (lose Kanten nur ab Naehe 30 %), all = wie frueher */
+const edgeCost = e => {
+  const m = LK.mode, s = 1 - Math.min(1, e.sim);
+  if (e.feat) return m === 'all' ? .85 : .5;
+  if (m === 'songs') return Infinity;
+  if (m === 'mixed') return e.sim < .3 ? Infinity : 2.6 + 2 * s;
+  return 1 + 1.4 * s;
+};
 let POP = null;     // Beliebtheit 0..1 (bekannte Zwischenstationen erklaeren eine Kette besser als Nischen-Artists)
 const popOf = v => { if (!POP) { const mx = Math.log(1 + art[0].m); POP = art.map(a => Math.log(1 + a.m) / mx); } return POP[v]; };
 const epArts = ep => ep.t === 'a' ? [ep.i] : trk[ep.i].a.slice();
@@ -2127,7 +2135,7 @@ function dijkstra(src, dst, pen) {
     if (dstSet.has(u)) { const p = [u]; while (prev[p[0]] >= 0) p.unshift(prev[p[0]]); return { nodes: p, cost: dist[u] }; }
     done[u] = 1;
     G[u].forEach((e, v) => {
-      if (done[v]) return; let c = edgeCost(e) * (1 + .3 * (1 - popOf(v))); if (pen && pen.has(v)) c *= pen.get(v);
+      if (done[v]) return; let c = edgeCost(e); if (c === Infinity) return; c *= (1 + .3 * (1 - popOf(v))); if (pen && pen.has(v)) c *= pen.get(v);
       if (dist[u] + c < dist[v]) { dist[v] = dist[u] + c; prev[v] = u; }
     });
   }
@@ -2167,7 +2175,7 @@ function hopLines(h) {
     L.push('<span class="k">Feature</span>Zusammen auf <b>„' + esc(t.n) + '“</b>' + (more ? ' und ' + more + ' weiteren Song' + (more > 1 ? 's' : '') : ''));
   }
   if (h.tags.length) L.push('<span class="k">Genre</span>Gemeinsame Tags: ' + h.tags.map(g => '<span class="chip">' + esc(tagName(g)) + '</span>').join(' '));
-  if (h.days >= 3) {
+  if (LK.mode === 'all' && h.days >= 3) {
     const share = Math.round(h.days / Math.max(1, Math.min(h.dayA, h.dayB)) * 100);
     L.push('<span class="k">Hörverhalten</span>An <b>' + fmt(h.days) + ' Tagen</b> hörst du beide (' + share + ' % der Tage des selteneren)' + (h.bestMonth >= 0 ? ', am häufigsten im ' + monthLabel(h.bestMonth) : ''));
   }
@@ -2176,7 +2184,7 @@ function hopLines(h) {
   else L.push('<span class="k">Brücke</span>Verbindet <b>' + esc(regs[a.r].name) + '</b> mit <b>' + esc(regs[b.r].name) + '</b>');
   return L;
 }
-const simPct = h => h.feats.length && h.sim < .2 ? 'Direkt verbunden' : 'Nähe ' + Math.round(Math.min(1, h.sim) * 100) + ' %';
+const simPct = h => h.feats.length ? 'Gemeinsamer Song' : 'Lose Verbindung · Nähe ' + Math.round(Math.min(1, h.sim) * 100) + ' %';
 function whyHTML(i, j) {
   const h = hopInfo(i, j);
   return '<div class="why-box" style="--c:' + art[i].c + '"><div class="why-h"><b>' + esc(art[i].n) + '</b> ↔ <b>' + esc(art[j].n) + '</b><em>' + simPct(h) + '</em></div>'
@@ -2206,6 +2214,7 @@ function lkSlot(slot) {
 function linkHTML() {
   let h = '<div class="hero"><div><h2>Verbindungs-Finder</h2><div class="sub">Wie hängen zwei Artists oder Songs zusammen? Ich suche die kürzeste Kette über deine Karte und erkläre jeden Schritt.</div></div></div>';
   h += '<div class="lk-slots">' + lkSlot('a') + '<button class="lk-swap" data-act="lk-swap" aria-label="Tauschen" title="Von und Nach tauschen">⇅</button>' + lkSlot('b') + '</div>';
+  h += '<div class="lk-mode"><div class="seg sm">' + [['songs', 'Nur gemeinsame Songs'], ['mixed', 'Songs bevorzugt'], ['all', 'Auch Ähnlichkeit']].map(([k, l]) => '<button class="' + (LK.mode === k ? 'on' : '') + '" data-act="lk-mode-' + k + '">' + l + '</button>').join('') + '</div><div class="muted lk-mode-d">' + ({ songs: 'Nur Artists, die zusammen auf einem Song waren. Das sind harte Fakten, aber nicht jede Verbindung existiert.', mixed: 'Gemeinsame Songs zählen am meisten. Nur eng verwandte Artists (Nähe ab 30 %) dürfen die Lücken füllen.', all: 'Zusätzlich zählt Ähnlichkeit aus Genre-Tags und deinem Hörprofil. Die Ketten sind länger, aber lockerer.' })[LK.mode] + '</div></div>';
   h += '<div class="btns"><button class="btn" data-act="lk-rand">🎲 Zufällige Verbindung</button>' + (LINKV ? '<button class="btn" data-act="lk-reset">Zurücksetzen</button>' : '') + '</div>';
   h += '<div id="lk-out">' + lkResultHTML() + '</div>';
   return h;
@@ -2214,7 +2223,8 @@ function lkResultHTML() {
   if (LK.msg) return '<div class="lk-msg">' + LK.msg + '</div>';
   if (!LK.routes.length) return '';
   const R = LK.routes[LK.ri], nodes = R.nodes, steps = nodes.length - 1, A = LK.a, B = LK.b;
-  let h = '<div class="lk-sum"><div class="big">' + steps + '</div><div><b>' + (steps === 1 ? 'Schritt' : 'Schritte') + '</b><span>' + (steps === 0 ? 'Beide gehören zum selben Artist.' : 'von „' + esc(epName(A)) + '“ zu „' + esc(epName(B)) + '“') + '</span></div></div>';
+  const nSong = nodes.slice(1).reduce((c, v, k) => c + (hopInfo(nodes[k], v).feats.length ? 1 : 0), 0);
+  let h = '<div class="lk-sum"><div class="big">' + steps + '</div><div><b>' + (steps === 1 ? 'Schritt' : 'Schritte') + '</b><span>' + (steps === 0 ? 'Beide gehören zum selben Artist.' : 'von „' + esc(epName(A)) + '“ zu „' + esc(epName(B)) + '“') + (steps ? '<br>' + nSong + ' von ' + steps + (steps === 1 ? ' Schritt' : ' Schritten') + ' über gemeinsame Songs' : '') + '</span></div></div>';
   if (LK.routes.length > 1) h += '<div class="lk-alt">' + LK.routes.map((r, k) => '<button class="pchip' + (k === LK.ri ? ' on' : '') + '" data-act="lk-route-' + k + '">Route ' + (k + 1) + ' · ' + (r.nodes.length - 1) + (r.nodes.length === 2 ? ' Schritt' : ' Schritte') + '</button>').join('') + '</div>';
   h += '<div class="btns"><button class="btn pri" data-act="lk-fit">Auf der Karte zeigen</button></div>';
   h += '<div class="lk-chain">';
@@ -2249,7 +2259,7 @@ function lkRun() {
   const A = LK.a, B = LK.b; LK.msg = ''; LK.routes = [];
   const R = findRoutes(A, B);
   if (!R.length) {
-    LK.msg = 'Zwischen <b>' + esc(epName(A)) + '</b> und <b>' + esc(epName(B)) + '</b> gibt es keine Kette über die Karten-Nachbarschaften. Sie liegen in verschiedenen Ecken deiner Musik.';
+    LK.msg = 'Zwischen <b>' + esc(epName(A)) + '</b> und <b>' + esc(epName(B)) + '</b> gibt es ' + (LK.mode === 'songs' ? 'keine Kette über gemeinsame Songs. Versuch „Songs bevorzugt“ oder „Auch Ähnlichkeit“.' : 'keine Kette über die Karten-Nachbarschaften. Sie liegen in verschiedenen Ecken deiner Musik.' + (LK.mode === 'mixed' ? ' „Auch Ähnlichkeit“ erlaubt lockerere Schritte.' : ''));
     LINKV = null; computeFocus(); lkRender(true); requestDraw(); return;
   }
   LK.routes = R; LK.ri = 0; lkApply(); lkRender(true); lkFit(true);
@@ -2270,7 +2280,7 @@ function lkClearView() { LINKV = null; computeFocus(); if (drawerTab === 'link')
 function lkReset() { LK.a = LK.b = null; LK.routes = []; LK.msg = ''; LINKV = null; computeFocus(); lkRender(); requestDraw(); }
 function lkRand() {
   const top = art.filter(a => a.m > 0).sort((x, y) => y.m - x.m).slice(0, 320);
-  for (let k = 0; k < 40; k++) {
+  for (let k = 0; k < (LK.mode === 'songs' ? 400 : 60); k++) {
     const a = top[Math.floor(Math.random() * top.length)], b = top[Math.floor(Math.random() * top.length)];
     if (a === b || a.r === b.r) continue;
     const r = dijkstra([a.i], [b.i]); if (r && r.nodes.length >= 4) { LK.a = { t: 'a', i: a.i }; LK.b = { t: 'a', i: b.i }; lkRun(); return; }
@@ -2288,7 +2298,14 @@ function lkAct(a, el) {
   else if (a === 'lk-swap') { const t = LK.a; LK.a = LK.b; LK.b = t; LK.routes = []; LINKV = null; computeFocus(); if (LK.a && LK.b) lkRun(); else lkRender(); }
   else if (a === 'lk-rand') lkRand();
   else if (a === 'lk-reset') lkReset();
-  else if (a === 'lk-fit') lkFit(true);
+  else if (a === 'lk-fit') {
+    if (typeof isMob === 'function' && isMob() && body.classList.contains('drawer-open')) { closeDrawer(); mobSync(); setTimeout(() => lkFit(true), 340); }   // Handy: Sheet zu, Karte zeigen
+    else lkFit(true);
+  }
+  else if (a.startsWith('lk-mode-')) {
+    LK.mode = a.slice(8); try { localStorage.setItem('kk-lkmode', LK.mode); } catch (e) { }
+    if (LK.a && LK.b) lkRun(); else lkRender(true);
+  }
   else if (a.startsWith('lk-route-')) { LK.ri = +a.slice(9); lkApply(); lkRender(true); lkFit(true); }
   else if (a === 'lk-pick') { lkSet(el.dataset.slot, { t: el.dataset.t, i: +el.dataset.i }); }
 }
@@ -4511,7 +4528,7 @@ $('t-legend').onclick = () => setUI('legend', !UI.legend);
 $('t-settings').onclick = () => { if (drawerTab === 'settings' && body.classList.contains('drawer-open')) closeDrawer(); else openDrawer('settings'); };
 /* Menue, Suche (mobil als Overlay) */
 const tmenu = $('toolmenu');
-function setMenu(on) { tmenu.classList.toggle('open', on); $('t-menu').classList.toggle('on', on); $('t-menu').setAttribute('aria-expanded', on ? 'true' : 'false'); }
+function setMenu(on) { document.body.classList.toggle('menu-open', !!on); tmenu.classList.toggle('open', on); $('t-menu').classList.toggle('on', on); $('t-menu').setAttribute('aria-expanded', on ? 'true' : 'false'); }
 $('t-menu').onclick = e => { e.stopPropagation(); setMenu(!tmenu.classList.contains('open')); };
 document.addEventListener('pointerdown', e => { if (tmenu.classList.contains('open') && !e.target.closest('#tools')) setMenu(false); });
 $('t-drawer2').onclick = () => { setMenu(false); if (body.classList.contains('drawer-open')) closeDrawer(); else openDrawer(drawerTab); };
@@ -4666,7 +4683,15 @@ new ResizeObserver(() => { mmResize(); }).observe($('minimap'));
   try { document.fonts.load('italic 400 20px Newsreader').then(() => { try { draw(); } catch (e) { } }); } catch (e) { }       // Kontinentnamen: Schrift nachladen, dann neu zeichnen
   try { if (!localStorage.getItem('klangkarte-help')) { $('help').classList.add('show'); localStorage.setItem('klangkarte-help', '1'); } } catch (e) { }
 })();
-window.__km = { prof: profileDraw, tick: n => { let c = 0; for (let i = 0; i < n; i++) { stepAnim(16, performance.now() + i * 16); c++; if (!animOn && !solver) break; } return c; }, get solving() { return !!solver; }, S, UI, show, setSetting, applyLayout, get PATH() { return PATH; }, bench: n => { const t = performance.now(); for (let i = 0; i < (n || 20); i++) draw(); return (performance.now() - t) / (n || 20); }, cam, art, trk, alb, regs, scs, selectItem, setRange, fitAll, goto_, focusOn, tourStart, get sel() { return sel; }, frameStats, RC, rcPreset, fixDev: { FX, FXS, isHidA, isHidT, fxMoveTo, fxUndo }, hideDev: { HID, hideSet, hideClear, hideNote }, vid: { stopFly: () => { fly = null; inertia = null; }, get LB() { return LB; }, hopInfo, tagName, LK, lkSet, lkRun, lkReset, clearSel, dijkstra, setClean, requestDraw, computeFocus, get LINKV() { return LINKV; }, get rA() { return rA; }, get rB() { return rB; }, get ND() { return ND; }, HUD, dayDate }, rcDev: { rcTidy, rcReturnArtist, rcSetGroup, rcDropBegin, rcDock, rcGatherStrays, rcSnapshot, rcHandTarget, rcSimFinish, rcSimStop, robustCenter, rcFlowStep, rcGridInit, rcSetMass, RPH, RSIM, rcSimInit, rcSimRun, rcSimStep, rcApply, rcGeo, rcPositions, rcResetPositions, rcContacts, rcCentroids, rcPushGS, rcPushOut, rcCarry, rcIter },mmDbg: () => ({ mmW, mmH, mmDirty, mmw: mm.width, base: mmBase && mmBase.width, frameN, uimm: UI.minimap, glowW: glow.width }), setWho, CMP, live: { LIVE, liveSet, setLive }, pdf: exportPDF, PDFX, lk: { LK, findRoutes, hopInfo, hopLines, graph, dijkstra, get LINKV() { return LINKV; }, set: lkSet, run: lkRun, rand: lkRand } };
+/* Nur fuer Video-Renders (render.py): Live-Anzeige ohne Netz und mit fester Zeit, damit jedes Bild reproduzierbar ist. age = Sekunden seit Songstart */
+function liveDemo(item, age) {
+  if (!item) { if (LIVE.on) { LIVE.on = false; LIVE.cur = null; document.body.classList.remove('live-on'); liveCard(); requestDraw(); } return; }
+  if (!LIVE.on) { LIVE.on = true; document.body.classList.add('live-on'); liveIndex(); LIVE.follow = false; liveCard(); }
+  if (!LIVE.cur || LIVE.cur.id !== item.track.id) liveSet(item);
+  if (LIVE.cur) { LIVE.cur.born = LIVE.bloom = performance.now() - age * 1000; const b = $('lv-bar'); if (b && LIVE.cur.dur) b.style.width = Math.min(100, (item.progressMs + age * 1000) / LIVE.cur.dur * 100) + '%'; }
+  requestDraw();
+}
+window.__km = { prof: profileDraw, liveDemo, tick: n => { let c = 0; for (let i = 0; i < n; i++) { stepAnim(16, performance.now() + i * 16); c++; if (!animOn && !solver) break; } return c; }, get solving() { return !!solver; }, S, UI, show, setSetting, applyLayout, get PATH() { return PATH; }, bench: n => { const t = performance.now(); for (let i = 0; i < (n || 20); i++) draw(); return (performance.now() - t) / (n || 20); }, cam, art, trk, alb, regs, scs, selectItem, setRange, fitAll, goto_, focusOn, tourStart, get sel() { return sel; }, frameStats, RC, rcPreset, fixDev: { FX, FXS, isHidA, isHidT, fxMoveTo, fxUndo }, hideDev: { HID, hideSet, hideClear, hideNote }, vid: { stopFly: () => { fly = null; inertia = null; }, get LB() { return LB; }, hopInfo, tagName, LK, lkSet, lkRun, lkReset, clearSel, dijkstra, setClean, requestDraw, computeFocus, get LINKV() { return LINKV; }, get rA() { return rA; }, get rB() { return rB; }, get ND() { return ND; }, HUD, dayDate }, rcDev: { rcTidy, rcReturnArtist, rcSetGroup, rcDropBegin, rcDock, rcGatherStrays, rcSnapshot, rcHandTarget, rcSimFinish, rcSimStop, robustCenter, rcFlowStep, rcGridInit, rcSetMass, RPH, RSIM, rcSimInit, rcSimRun, rcSimStep, rcApply, rcGeo, rcPositions, rcResetPositions, rcContacts, rcCentroids, rcPushGS, rcPushOut, rcCarry, rcIter },mmDbg: () => ({ mmW, mmH, mmDirty, mmw: mm.width, base: mmBase && mmBase.width, frameN, uimm: UI.minimap, glowW: glow.width }), setWho, CMP, live: { LIVE, liveSet, setLive }, pdf: exportPDF, PDFX, lk: { LK, findRoutes, hopInfo, hopLines, graph, dijkstra, get LINKV() { return LINKV; }, set: lkSet, run: lkRun, rand: lkRand } };
 
 /* ---------- Handy-Oberflaeche (Hochformat, <= 700 px): untere Navigation, Bottom-Sheet mit zwei Stufen, Karte im freien Bereich ----------
    Legt sich als Schicht ueber die bestehende Oberflaeche: body.mob schaltet CSS und availBox() um, die Logik bleibt dieselbe. */

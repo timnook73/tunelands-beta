@@ -7,7 +7,23 @@ window.KKAtlas = (function () {
     if (kind === 'a') return 'https://i.scdn.co/image/' + (px <= 160 ? 'ab6761610000f178' : px <= 320 ? 'ab67616100005174' : 'ab6761610000e5eb') + ref;
     return 'https://i.scdn.co/image/' + (px <= 64 ? 'ab67616d00004851' : px <= 300 ? 'ab67616d00001e02' : 'ab67616d0000b273') + ref;
   }
-  function load(url) {
+  /* Cover-Cache (IndexedDB "tunelands-covers"): ein Cover wird nur einmal aus dem Netz geholt. Danach oeffnen Karten und Aktualisierungen ohne tausende Anfragen. */
+  let _cdb = null;
+  function cdb() { if (!_cdb) _cdb = new Promise((res, rej) => { try { const r = indexedDB.open('tunelands-covers', 1); r.onupgradeneeded = () => r.result.createObjectStore('c'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return _cdb; }
+  async function cget(url) { try { const db = await cdb(); return await new Promise(res => { const rq = db.transaction('c').objectStore('c').get(url); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); }); } catch (e) { return null; } }
+  async function cput(url, blob) { try { const db = await cdb(); db.transaction('c', 'readwrite').objectStore('c').put(blob, url); } catch (e) { } }
+  function imgFromBlob(b) { return new Promise(res => { const u = URL.createObjectURL(b), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); res(null); }; im.src = u; }); }
+  async function load(url) {
+    if (!url) return null;
+    const hit = await cget(url); if (hit) { const im = await imgFromBlob(hit); if (im) return im; }
+    try {
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 15000);
+      const r = await fetch(url, { mode: 'cors', signal: ac.signal }); clearTimeout(to);
+      if (r.ok) { const b = await r.blob(); if (b && b.size) { cput(url, b); const im = await imgFromBlob(b); if (im) return im; } }
+    } catch (e) { }
+    return loadImg(url);
+  }
+  function loadImg(url) {
     return new Promise(res => {
       if (!url) return res(null);
       let tries = 0;

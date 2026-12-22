@@ -157,9 +157,20 @@ window.TLClean = function (D) {
     };
   };
   TL.friendSummary = async function (id) { var r = await json('GET', '/rest/v1/maps?user_id=eq.' + encodeURIComponent(id) + '&select=summary,updated_at'); return r && r[0] || null; };
+  /* Ansicht ("view"): Einstellungen, Farben/Lage der Kontinente und Korrekturen, so wie sie in diesem Browser fuer die Karte gespeichert sind.
+     Sie wird mit der Karte hochgeladen, damit die Karte bei allen genauso aussieht wie bei dir. Beim Oeffnen wirkt sie nur im Arbeitsspeicher (app.js), eigene Einstellungen des Betrachters bleiben unberuehrt. */
+  TL.captureView = function (D) {
+    try {
+      var u = D && D.hud && D.hud.user; if (!u) return null;
+      var keys = ['klangkarte-einstellungen-v2', 'klangkarte-kontinente-v4:' + u, 'kk-fix:' + u], out = {}, any = false;
+      keys.forEach(function (k) { var v = null; try { v = localStorage.getItem(k); } catch (e) { } out[k] = v; if (v) any = true; });
+      return any ? { v: 1, keys: out } : null;
+    } catch (e) { return null; }
+  };
+  function dataWithView(D, view) { var d = window.TLClean(D); var v = view === undefined ? TL.captureView(D) : view; if (v) d.view = v; return d; }
   TL.saveMap = async function (D) {
     if (!TL.profile) throw new Error('no_profile');
-    var blob = await gzip(JSON.stringify(window.TLClean(D))); if (blob.size > MAX_BYTES) { var e = new Error('too_big'); e.code = 'too_big'; throw e; }
+    var blob = await gzip(JSON.stringify(dataWithView(D))); if (blob.size > MAX_BYTES) { var e = new Error('too_big'); e.code = 'too_big'; throw e; }
     var path = TL.user.id + '/map.json.gz';
     await raw('POST', '/storage/v1/object/maps/' + path, { headers: { 'x-upsert': 'true', 'Content-Type': 'application/gzip' }, body: blob });
     await json('POST', '/rest/v1/maps?on_conflict=user_id', { headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { user_id: TL.user.id, summary: TL.summarize(D), data_path: path, bytes: blob.size, updated_at: new Date().toISOString() } });
@@ -174,7 +185,44 @@ window.TLClean = function (D) {
     try { await raw('DELETE', '/storage/v1/object/maps/' + TL.user.id + '/map.json.gz'); } catch (e) { if (e.status !== 404 && e.status !== 400) throw e; }
     await raw('DELETE', '/rest/v1/maps?user_id=eq.' + TL.user.id);
   };
+  /* ---------- Mehrere Karten ("Slots"), Galerie, Suche ---------- */
+  var enc = encodeURIComponent;
+  function uuid() { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); var h = '0123456789abcdef', o = ''; for (var i = 0; i < 36; i++) o += (i === 8 || i === 13 || i === 18 || i === 23) ? '-' : i === 14 ? '4' : h[Math.floor(Math.random() * 16)]; return o; }
+  var SLOT_COLS = 'id,user_id,title,visibility,summary,bytes,updated_at,created_at';
+  TL.slots = function (userId) { return json('GET', '/rest/v1/map_slots?user_id=eq.' + enc(userId || TL.user.id) + '&select=' + SLOT_COLS + '&order=updated_at.desc'); };
+  var slotPath = function (owner, id) { return owner + '/s-' + id + '.json.gz'; };
+  function slotErr(e) { var m = String(e && e.message || ''); if (/too_many_maps/.test(m)) { var c = new Error('too_many_maps'); c.code = 'too_many_maps'; return c; } return e; }
+  /* o = { id?, title, visibility, view? }: neue Karte (ohne id) oder bestehende ersetzen. view: undefined = Ansicht dieses Browsers uebernehmen, null = keine */
+  TL.saveSlot = async function (D, o) {
+    if (!TL.profile) throw new Error('no_profile');
+    var data = dataWithView(D, o.view), blob = await gzip(JSON.stringify(data)); if (blob.size > MAX_BYTES) { var e = new Error('too_big'); e.code = 'too_big'; throw e; }
+    var id = o.id, created = false, title = String(o.title || '').trim().slice(0, 60) || 'Meine Karte';
+    if (!id) {
+      id = uuid();
+      try { await json('POST', '/rest/v1/map_slots', { headers: { Prefer: 'return=minimal' }, body: { id: id, user_id: TL.user.id, title: title, visibility: o.visibility || 'private', summary: {} } }); created = true; }
+      catch (er) { throw slotErr(er); }
+    }
+    try { await raw('POST', '/storage/v1/object/maps/' + slotPath(TL.user.id, id), { headers: { 'x-upsert': 'true', 'Content-Type': 'application/gzip' }, body: blob }); }
+    catch (er) { if (created) { try { await raw('DELETE', '/rest/v1/map_slots?id=eq.' + id); } catch (x) { } } throw er; }
+    var patch = { summary: TL.summarize(D), bytes: blob.size, updated_at: new Date().toISOString() };
+    if (o.id) { if (o.title) patch.title = title; if (o.visibility) patch.visibility = o.visibility; }
+    await json('PATCH', '/rest/v1/map_slots?id=eq.' + id, { headers: { Prefer: 'return=minimal' }, body: patch });
+    return id;
+  };
+  TL.updateSlot = function (id, patch) { return json('PATCH', '/rest/v1/map_slots?id=eq.' + enc(id), { headers: { Prefer: 'return=minimal' }, body: patch }); };   // title, visibility
+  TL.loadSlot = async function (ownerId, id) {
+    var r = await raw('GET', '/storage/v1/object/authenticated/maps/' + enc(ownerId) + '/s-' + enc(id) + '.json.gz');
+    return gunzip(await r.arrayBuffer());      // Text (JSON); der Aufrufer liest ihn mit JSON.parse und behaelt ihn zum erneuten Speichern
+  };
+  TL.deleteSlot = async function (id) {
+    try { await raw('DELETE', '/storage/v1/object/maps/' + slotPath(TL.user.id, id)); } catch (e) { if (e.status !== 404 && e.status !== 400) throw e; }
+    await raw('DELETE', '/rest/v1/map_slots?id=eq.' + enc(id));
+  };
+  TL.searchUsers = function (prefix) { return rpc('search_users', { p_prefix: prefix }); };
+  TL.gallery = function (q, offset, limit) { return rpc('public_gallery', { p_limit: limit || 24, p_offset: offset || 0, p_q: q || '' }); };
+
   TL.deleteAccount = async function () {
+    try { var sl = await TL.slots(); for (var i = 0; i < sl.length; i++) { try { await raw('DELETE', '/storage/v1/object/maps/' + slotPath(TL.user.id, sl[i].id)); } catch (e) { } } } catch (e) { }
     try { await TL.deleteMap(); } catch (e) { }
     await json('POST', '/rest/v1/rpc/delete_account', { body: {} });
     saveSess(null); TL.user = null; TL.profile = null; emit();

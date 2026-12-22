@@ -708,3 +708,30 @@ body.mob #survey,body.mob #kofi{width:calc(100vw - 16px)}
 #live.grp .lv-row span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #live.grp .lv-row.off{opacity:.5}
 #live.grp .lv-t{display:none}
+
+
+/* ---------- Feinschliff 22.12.2026 (Handy) ---------- */
+/* Kopfkarte: Pfeil bleibt in der Box, langer Name wird gekuerzt */
+#hud .head{min-width:0}
+#hud .head > div{min-width:0}
+#hud h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud .toggle{flex:none}
+/* Keine blauen Tipp-/Auswahlflaechen auf Bedienelementen */
+*{-webkit-tap-highlight-color:transparent}
+button,a,summary,[role=button],[data-act],.btn,.chip,.pchip,.tbtn,.row,.set-row,#mnav,#toolmenu,#hud .kicker,.seg,.tab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button:focus,a:focus,[role=button]:focus{outline:none}
+button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px solid rgba(var(--accent-rgb),.7);outline-offset:2px}
+/* Bestenliste: Auswahlleiste (Artists / Songs / Alben / Kontinente) bleibt oben stehen */
+#dbody > .seg:first-of-type, #dbody > .seg.sticky{position:sticky;top:0;z-index:4;background:var(--panel-solid);box-shadow:0 0 0 6px var(--panel-solid)}
+@media (max-width:900px){
+  /* Suche geoeffnet: Kopfkarte und Werkzeugleiste ausblenden, damit nichts uebereinanderliegt */
+  body.search-open #hud, body.search-open #tools{opacity:0;pointer-events:none}
+  /* Menue geoeffnet: Live-Karte weg, Menue endet oberhalb der unteren Navigation */
+  body.menu-open #live{display:none}
+  #toolmenu{max-height:calc(100dvh - 84px - var(--sit) - var(--sib))}
+  body.mob #toolmenu{max-height:calc(100dvh - 84px - var(--sit) - var(--bot))}
+  body.mob #tools:has(#toolmenu.open){z-index:12}
+}
+
+.lk-mode{margin-top:12px}.lk-mode .seg{margin-bottom:6px}.lk-mode .seg button{white-space:normal;line-height:1.2;padding:6px 6px}.lk-mode-d{font-size:12px;line-height:1.45}
+.lk-sum span br{display:block;content:''}

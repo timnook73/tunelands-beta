@@ -18,6 +18,16 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
   }
 
+  /* Profilsymbol: wer angemeldet ist, sieht seinen Anfangsbuchstaben (profile.js merkt ihn sich) */
+  window.tlMarkProf = function () {
+    try {
+      if (!localStorage.getItem('tl-session')) return;
+      var ini = localStorage.getItem('tl-pinit');
+      document.querySelectorAll('.profbtn').forEach(function (a) { a.classList.add('in'); if (ini) { a.textContent = ''; var b = document.createElement('span'); b.className = 'pinit'; b.textContent = ini; a.appendChild(b); } });
+    } catch (e) { }
+  };
+  window.tlMarkProf();
+
   /* Sternenhimmel hinter allen Seiten: wenige, ruhig funkelnde Punkte (nur transform/opacity = Grafikkarte, kein Neuzeichnen) und ab und zu eine Sternschnuppe */
   (function () {
     if (document.querySelector('.sky')) return;
